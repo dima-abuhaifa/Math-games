@@ -5,8 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap">
 <style>
 /* Multiplication and division from scratch.
-   Concrete -> pictorial -> abstract: kids (circles) share candy (lines), then arrays,
-   then place-value blocks for 2- and 3-digit x 1-digit, then the written method.
+   Concrete -> pictorial -> abstract: kids (circles) share candy (lines), then place-value blocks for 2- and 3-digit x 1-digit, then the written method.
    Place-value colours everywhere: HUNDREDS green, TENS blue, ONES orange. */
 :root{
   --bg:#EAF4FF;--paper:#FFFFFF;--ink:#1D2B4F;--soft:#5B6B8F;--line:#C9D8EE;
@@ -157,16 +156,6 @@ h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
 .nline{width:100%;max-width:680px;height:auto;overflow:visible}
 .nline .jump{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:jd .6s ease forwards}
 @keyframes jd{to{stroke-dashoffset:0}}
-
-/* arrays */
-.arr{position:relative;transition:width .6s,height .6s;margin:10px auto}
-.adot{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--mc);border:2px solid rgba(29,43,79,.5);transition:left .8s cubic-bezier(.4,1.3,.5,1),top .8s cubic-bezier(.4,1.3,.5,1),opacity .3s,transform .3s}
-.adot.hid{opacity:0;transform:scale(.3)}
-.rowhit{position:absolute;border-radius:999px;border:3px dashed transparent;cursor:pointer;z-index:2}
-.rowhit.want{border-color:var(--purple);animation:hint 1.4s infinite}
-.rowhit.done{border-color:var(--good);border-style:solid;cursor:default}
-.rowhit .rt{position:absolute;right:-56px;top:50%;transform:translateY(-50%);font-family:var(--display);font-weight:800;font-size:24px;color:var(--good)}
-@keyframes hint{50%{box-shadow:0 0 0 4px rgba(122,76,224,.35)}}
 
 /* place value blocks */
 .blk{display:block;flex:none;border:1.5px solid rgba(29,43,79,.55);animation:mkin .3s backwards;transition:transform .2s,box-shadow .2s,opacity .3s}
@@ -703,56 +692,6 @@ function st5(){
   })].concat(f.slice(0,3).map(function(x){return ffRound(x[0],x[1],false)})).concat([ffRound(f[3][0],f[3][1],true),(function(){var g=facts(1,3,5,3,6)[0];return ffRound(g[0],g[1],true)})()]);
 }
 
-/* ---- 6. Arrays ---- */
-function arrayStage(host,r,cN,hidden){
-  var D=34,G=12,st=h('div',{class:'arr'});host.appendChild(st);
-  var dots=[],R=r,C=cN;
-  for(var i=0;i<r;i++)for(var j=0;j<cN;j++){var el=h('div',{class:'adot'+(hidden?' hid':''),style:'--mc:'+MC[i%MC.length]});st.appendChild(el);dots.push({i:i,j:j,el:el})}
-  function layout(tr){R=tr?cN:r;C=tr?r:cN;st.style.width=(C*(D+G)-G)+'px';st.style.height=(R*(D+G)-G)+'px';
-    dots.forEach(function(d){var ii=tr?d.j:d.i,jj=tr?d.i:d.j;d.el.style.left=jj*(D+G)+'px';d.el.style.top=ii*(D+G)+'px'})}
-  layout(false);
-  return {st:st,dots:dots,layout:layout,
-    row:function(i){return dots.filter(function(d){return d.i===i})},
-    hits:function(onTap){var hs=[];for(var i=0;i<r;i++){var hb=h('div',{class:'rowhit want',style:'left:-8px;top:'+(i*(D+G)-5)+'px;width:'+(cN*(D+G)-G+16)+'px;height:'+(D+10)+'px'});hb._i=i;st.appendChild(hb);hs.push(hb);(function(hb){hb.onclick=function(){onTap(hb)}})(hb)}return hs}};
-}
-function arrRound(r,cN){
-  return D_(async function(c){
-    var P=r*cN,A=arrayStage(c.stage,r,cN,false);
-    var top=h('div',{class:'row'});c.stage.insertBefore(top,A.st);var cnt=counter(top,'counted');
-    var q=h('div',{class:'qarea'});c.stage.appendChild(q);
-    q.appendChild(h('div',{class:'task'},['Tap each row to count it.']));
-    guard(c.say('An array! Tap each row. Every row has the same number, so count by '+cN+'s.'));
-    var t=0,n=0;
-    await new Promise(function(res){A.hits(function(hb){if(hb._done)return;hb._done=true;hb.classList.remove('want');hb.classList.add('done');t+=cN;n++;
-      hb.appendChild(h('span',{class:'rt'},[String(t)]));cnt.set(t);speakNum(t);sSnap();if(n===r)setTimeout(res,500)})});
-    await askP(q,'How many <b>rows</b>? How many in <b>each</b> row? Pick the times sentence.',[r+' × '+cN,r+' + '+cN,r+' × '+(cN+1)],r+' × '+cN);
-    var e=h('div',{class:'eqs'});c.stage.insertBefore(e,q);eq(e,r+' <span class="x">×</span> '+cN+' = '+P);
-    q.innerHTML='';
-    var tb=h('button',{class:'big pur'},['↻ Turn the array']);q.appendChild(tb);
-    guard(c.say(r+' rows of '+cN+' is '+P+'. What happens if we turn it?'));
-    await new Promise(function(res){tb.onclick=function(){tb.disabled=true;A.st.querySelectorAll('.rowhit').forEach(function(x){x.remove()});A.layout(true);sSnap();setTimeout(res,1000)}});
-    await askP(q,'Now there are '+cN+' rows of '+r+'. What is '+cN+' × '+r+'?',choicesFor(P),P);
-    eq(e,cN+' <span class="x">×</span> '+r+' = '+P);q.innerHTML='';sWin();
-    await c.say('Same candies, same answer! '+r+' × '+cN+' and '+cN+' × '+r+' are both '+P+'.');c.ready();
-  });
-}
-function st6(){
-  var f=facts(4,2,5,3,6);
-  return [W_(async function(c){
-    await c.say('Let\'s line the candies up in neat rows. This is called an <b>array</b>.');
-    var A=arrayStage(c.stage,3,4,true);
-    var top=h('div',{class:'row'});c.stage.insertBefore(top,A.st);var cnt=counter(top,'candies');
-    for(var i=0;i<3;i++){var rw=A.row(i);for(var j=0;j<rw.length;j++){rw[j].el.classList.remove('hid');sPop();await W(160)}cnt.set((i+1)*4);speakNum((i+1)*4);await W(800)}
-    var e=h('div',{class:'eqs'});c.stage.appendChild(e);
-    await c.say('3 rows, 4 in each row. Count by 4s: 4, 8, 12. It looks like our 3 kids with 4 candies each!');
-    eq(e,'3 <span class="x">×</span> 4 = 12');
-    await c.say('Now watch. I turn it around.');
-    A.layout(true);sSnap();await W(1100);
-    eq(e,'4 <span class="x">×</span> 3 = 12');
-    await c.say('Now it is 4 rows of 3. Still 12! You can multiply in any order. 3 × 4 = 4 × 3.');c.ready();
-  })].concat(f.map(function(x){return arrRound(x[0],x[1])}));
-}
-
 /* ---- 7 & 8. Big numbers with place-value blocks ---- */
 function blk(type){return h('span',{class:'blk '+type})}
 function digits(n){return String(n).split('').reverse().map(Number)} // [ones,tens,hundreds]
@@ -968,7 +907,6 @@ var STATIONS=[
   {id:'s3',name:'Draw and multiply',icon:'✏️',color:'#7A4CE0',goal:'I can draw circles and lines to find 3 × 4.',make:st3},
   {id:'s4',name:'Share and divide',icon:'🍬',color:'#1FA563',goal:'I can share fairly, one at a time, to find 12 ÷ 3.',make:st4},
   {id:'s5',name:'Fact families',icon:'🏠',color:'#2F7BF5',goal:'I can use a times fact to divide.',make:st5},
-  {id:'s6',name:'Arrays',icon:'🟣',color:'#00A3B4',goal:'I can count rows and turn an array around.',make:st6},
   {id:'s7',part:'Part 2 · Bigger numbers',name:'Tens and ones',icon:'🧱',color:'#2F7BF5',goal:'I can split a 2-digit number to multiply: 23 × 4.',make:st7},
   {id:'s8',name:'Hundreds too',icon:'🟩',color:'#1FA563',goal:'I can multiply a 3-digit number: 124 × 3.',make:st8},
   {id:'s9',name:'The written method',icon:'📝',color:'#D81B60',goal:'I can multiply in columns and carry.',make:st9},
