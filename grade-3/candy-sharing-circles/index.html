@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Candy Sharing Circles</title><link rel="icon" type="image/png" href="../../assets/favicon.png"><link rel="apple-touch-icon" href="../../assets/insightia-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Multiplication and division from scratch.
+   Concrete -> pictorial -> abstract: kids (circles) share candy (lines), then arrays,
+   then place-value blocks for 2- and 3-digit x 1-digit, then the written method.
+   Place-value colours everywhere: HUNDREDS green, TENS blue, ONES orange. */
+:root{
+  --bg:#EAF4FF;--paper:#FFFFFF;--ink:#1D2B4F;--soft:#5B6B8F;--line:#C9D8EE;
+  --good:#1FA563;--good-soft:#DDF6E8;--bad:#E5484D;--bad-soft:#FFE3E3;
+  --star:#FFC21A;--purple:#7A4CE0;--purple-soft:#EEE7FF;--pen:#D81B60;
+  --hun:#1FA563;--ten:#2F7BF5;--one:#FF7A3D;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Trebuchet MS",system-ui,sans-serif;
+  color-scheme:light;
+}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden;
+  background-image:radial-gradient(circle at 12px 12px,rgba(47,123,245,.07) 3px,transparent 4px);background-size:28px 28px}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding-block:16px 60px}
+.sub{color:var(--soft);font-size:16px;margin:0}
+.H{color:var(--hun);font-weight:800}.T{color:var(--ten);font-weight:800}.O{color:var(--one);font-weight:800}
+.x{color:var(--pen)}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar .grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:800;font-size:16px;text-decoration:none}
+.pill:hover{border-color:var(--purple)}
+
+/* buttons */
+.big{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:58px;min-width:110px;padding:10px 24px;border-radius:18px;font-family:var(--display);font-weight:800;font-size:23px;border:3px solid transparent;box-shadow:0 5px 0 rgba(29,43,79,.2);transition:transform .08s}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(29,43,79,.2)}
+.big.go{background:var(--good);color:#fff}.big.plain{background:var(--paper);border-color:var(--line)}.big.pur{background:var(--purple);color:#fff}.big.pink{background:var(--pen);color:#fff}
+.big.small{min-height:46px;font-size:18px;padding:6px 16px;min-width:0}
+.big[disabled]{opacity:.35;pointer-events:none}
+.big.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 5px 0 rgba(29,43,79,.2),0 0 0 0 rgba(31,165,99,.6)}50%{box-shadow:0 5px 0 rgba(29,43,79,.2),0 0 0 12px rgba(31,165,99,0)}}
+.opt{background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:10px 22px;font-family:var(--display);font-size:26px;font-weight:800;min-height:60px;min-width:84px;box-shadow:0 4px 0 var(--line)}
+.opt:hover{border-color:var(--purple)}.opt.right{background:var(--good-soft);border-color:var(--good)}.opt.wrongpick{background:var(--bad-soft);border-color:var(--bad);animation:shake .4s}
+.choices{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+
+/* home */
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;background:var(--paper);border-radius:30px;padding:22px 26px;border:3px solid var(--line);position:relative;overflow:hidden}
+.hero h1{font-size:clamp(34px,5.6vw,56px);font-weight:800}
+.tag{font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--purple)}
+.schoollogo{width:120px;height:auto;display:block}
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.st{text-align:left;background:var(--paper);border:3px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,border-color .15s;position:relative}
+.st:hover{transform:translateY(-3px);border-color:var(--c)}
+.st .top{display:flex;align-items:center;gap:10px}
+.st .n{width:44px;height:44px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:22px;flex:none}
+.st .ic{font-size:30px;margin-left:auto}
+.st h2{font-size:23px}
+.st .goal{font-weight:700;font-size:15px;color:var(--soft)}
+.st .stars{font-size:20px;letter-spacing:2px}
+.st.free{--c:var(--pen)}
+.part{font-family:var(--display);font-weight:800;font-size:18px;color:var(--soft);margin:22px 4px -6px;text-transform:uppercase;letter-spacing:.06em}
+.star-on{color:var(--star)}.star-off{color:#D5DEEC}
+
+/* mascot + speech */
+.guide{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px}
+.mascot{flex:none;width:72px;height:72px;animation:bob 2.4s ease-in-out infinite}
+.mascot.huge{width:120px;height:120px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.say{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:12px 16px;font-size:clamp(19px,2.4vw,23px);font-weight:800;min-width:0;flex:1;min-height:60px}
+.say::before{content:"";position:absolute;left:-14px;top:22px;border:12px solid transparent;border-right-color:var(--ink);border-left:0}
+.say .spk{float:right;margin:-4px -6px 4px 8px;width:42px;height:42px;border-radius:50%;background:var(--purple-soft);font-size:20px}
+
+/* station shell */
+.shead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--paper);border:3px solid var(--line);border-radius:24px;padding:10px 16px;margin-bottom:12px}
+.shead .n{width:44px;height:44px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:22px}
+.shead h2{font-size:clamp(22px,3vw,30px)}
+.shead .schoollogo{width:60px;margin-left:auto}
+.pdots{display:flex;gap:6px;flex-wrap:wrap}
+.pdots b{width:16px;height:16px;border-radius:50%;background:#D5DEEC}
+.pdots b.done{background:var(--c)}.pdots b.now{background:var(--star);box-shadow:0 0 0 3px #FFE58A}
+.card{background:var(--paper);border-radius:28px;border:3px solid var(--line);padding:18px;min-width:0;position:relative}
+.kindtag{display:inline-block;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px;color:#fff;background:var(--c);margin-bottom:8px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;min-height:120px}
+.qarea{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.task{font-size:22px;font-weight:800;text-align:center}
+.next-row{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+/* kids = circles */
+.kids{display:flex;flex-wrap:wrap;gap:26px 16px;justify-content:center;--ks:clamp(104px,19vw,148px);padding-top:22px;max-width:100%}
+.kids.bigk{--ks:clamp(132px,24vw,184px)}
+.kids.smallk{--ks:clamp(84px,15vw,110px)}
+.kid{position:relative;width:var(--ks);height:var(--ks);flex:none;border-radius:50%;transition:transform .2s}
+.kid svg.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kid svg.ring circle{fill:color-mix(in srgb,var(--kc) 10%,#fff);stroke:var(--kc);stroke-width:4.5;stroke-dasharray:100;stroke-dashoffset:100;animation:ring .7s ease-out forwards;fill-opacity:0}
+.kid.drawn svg.ring circle{animation:none;stroke-dashoffset:0;fill-opacity:1}
+@keyframes ring{60%{fill-opacity:0}to{stroke-dashoffset:0;fill-opacity:1}}
+.kid .face{position:absolute;top:-24px;left:50%;width:46px;height:46px;transform:translateX(-50%);animation:facein .4s .5s backwards}
+.kid.drawn .face{animation:none}
+@keyframes facein{from{transform:translateX(-50%) scale(0)}}
+.kid .marks{position:absolute;inset:22% 13% 12%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:5px 5px}
+.kid .knum{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);min-width:34px;height:34px;border-radius:999px;padding:0 8px;background:var(--kc);color:#fff;font-family:var(--display);font-weight:800;font-size:21px;display:none;place-items:center;line-height:1;border:3px solid #fff}
+.kid .knum.on{display:grid;animation:pop .3s}
+.kid.tap{cursor:pointer}
+.kid.tap:hover{transform:scale(1.04)}
+.kid.next svg.ring circle{stroke-width:7;filter:drop-shadow(0 0 4px var(--star))}
+.kid.next::after{content:"👆";position:absolute;right:-6px;top:-8px;font-size:26px;animation:nudge 1s ease-in-out infinite}
+.kid.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes nudge{50%{transform:translateY(-6px)}}
+.mk{display:block;width:7px;height:26px;border-radius:4px;background:var(--mc);animation:mkin .3s ease-out backwards;transform-origin:50% 100%;transition:transform .2s,box-shadow .2s}
+.mk.cd{width:28px;height:17px;background:none;border-radius:0}
+.mk.cd svg{display:block;width:100%;height:100%}
+.mk.noanim{animation:none}
+@keyframes mkin{from{transform:scaleY(0)}}
+.mk.cd{transform-origin:50% 50%}
+.hl{transform:scale(1.35)!important;box-shadow:0 0 0 3px var(--star),0 0 10px var(--star);border-radius:4px;z-index:2}
+.mk.counted{opacity:.45}
+.jar{display:flex;flex-wrap:wrap;gap:6px 6px;justify-content:center;align-content:center;max-width:440px;width:100%;margin:0 auto;padding:12px 16px 10px;border:3px dashed #F2B84B;border-radius:22px;background:#FFF8E6;min-height:58px;position:relative}
+.jar .jl{position:absolute;top:-14px;left:16px;background:#F2B84B;color:#fff;border-radius:999px;padding:0 10px;font-weight:800;font-size:13px}
+.jar.empty::after{content:"empty!";color:var(--soft);font-weight:800}
+.ghost{pointer-events:none}
+
+/* counter + equations */
+.counter{display:inline-flex;align-items:center;gap:10px;background:#FFF3C4;border:3px solid var(--star);border-radius:18px;padding:2px 16px;font-family:var(--display);font-weight:800}
+.counter b{font-size:44px;line-height:1.1;min-width:1.2em;text-align:center;display:inline-block}
+.counter span{font-size:18px;color:var(--soft)}
+.counter b.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.eq{font-family:var(--display);font-weight:800;font-size:clamp(28px,5vw,46px);text-align:center;line-height:1.2;animation:eqin .4s backwards}
+.eq.sm{font-size:clamp(22px,3.6vw,32px)}
+.eq .bx{display:inline-block;min-width:1.5em;padding:0 .15em;border:3px dashed var(--purple);border-radius:12px;color:var(--purple);background:var(--purple-soft)}
+.eq .note{display:block;font-family:var(--body);font-size:16px;color:var(--soft)}
+@keyframes eqin{from{opacity:0;transform:translateY(10px)}}
+.eqs{display:flex;flex-direction:column;gap:4px;align-items:center}
+.sentence{background:var(--purple-soft);border-radius:16px;padding:6px 18px;font-weight:800;font-size:22px;animation:eqin .4s backwards;text-align:center}
+.hint{color:var(--purple);font-weight:800;text-align:center;min-height:0}
+.tip{background:#FFF8E6;border:2px dashed #F2B84B;border-radius:16px;padding:8px 14px;font-weight:800;font-size:17px;text-align:center}
+
+/* numpad */
+.npbox{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.npdisp{min-width:140px;height:64px;border:4px solid var(--purple);border-radius:18px;background:#fff;font-family:var(--display);font-weight:800;font-size:42px;display:grid;place-items:center;padding:0 16px}
+.npdisp.right{border-color:var(--good);background:var(--good-soft)}
+.npdisp.wrong{border-color:var(--bad);background:var(--bad-soft);animation:shake .4s}
+.numpad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:500px;width:100%}
+.numpad button{height:58px;border-radius:16px;background:var(--paper);border:3px solid var(--line);font-family:var(--display);font-size:28px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.numpad button:active{transform:translateY(2px)}
+.numpad button.ok{background:var(--good);color:#fff;border-color:var(--good)}
+.npbox.solved .numpad{display:none}
+
+/* number line */
+.nline{width:100%;max-width:680px;height:auto;overflow:visible}
+.nline .jump{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:jd .6s ease forwards}
+@keyframes jd{to{stroke-dashoffset:0}}
+
+/* arrays */
+.arr{position:relative;transition:width .6s,height .6s;margin:10px auto}
+.adot{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--mc);border:2px solid rgba(29,43,79,.5);transition:left .8s cubic-bezier(.4,1.3,.5,1),top .8s cubic-bezier(.4,1.3,.5,1),opacity .3s,transform .3s}
+.adot.hid{opacity:0;transform:scale(.3)}
+.rowhit{position:absolute;border-radius:999px;border:3px dashed transparent;cursor:pointer;z-index:2}
+.rowhit.want{border-color:var(--purple);animation:hint 1.4s infinite}
+.rowhit.done{border-color:var(--good);border-style:solid;cursor:default}
+.rowhit .rt{position:absolute;right:-56px;top:50%;transform:translateY(-50%);font-family:var(--display);font-weight:800;font-size:24px;color:var(--good)}
+@keyframes hint{50%{box-shadow:0 0 0 4px rgba(122,76,224,.35)}}
+
+/* place value blocks */
+.blk{display:block;flex:none;border:1.5px solid rgba(29,43,79,.55);animation:mkin .3s backwards;transition:transform .2s,box-shadow .2s,opacity .3s}
+.blk.o{width:11px;height:11px;background:var(--one);border-radius:2px}
+.blk.t{width:11px;height:52px;border-radius:2px;background:var(--ten) repeating-linear-gradient(to bottom,transparent 0 4.4px,rgba(255,255,255,.55) 4.4px 5.2px)}
+.blk.h{width:52px;height:52px;border-radius:3px;background-color:var(--hun);background-image:repeating-linear-gradient(to bottom,transparent 0 4.4px,rgba(255,255,255,.5) 4.4px 5.2px),repeating-linear-gradient(to right,transparent 0 4.4px,rgba(255,255,255,.5) 4.4px 5.2px)}
+.kids.bigk .marks{gap:4px}
+.blk.dim{opacity:.35}
+.partials{display:flex;flex-direction:column;gap:6px;align-items:center}
+.pline{font-family:var(--display);font-weight:800;font-size:clamp(22px,3.6vw,30px);background:#F4F8FE;border-radius:14px;padding:2px 16px;animation:eqin .4s backwards}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-weight:800;font-size:15px;color:var(--soft);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* written method */
+.colm{display:grid;gap:0;font-family:var(--display);font-weight:800;justify-content:center;margin:6px auto}
+.colm .c{width:clamp(52px,9vw,70px);height:clamp(56px,9vw,72px);display:grid;place-items:center;font-size:clamp(36px,6vw,50px);line-height:1;position:relative;transition:background .3s}
+.colm .hd{height:34px;font-size:18px;border-radius:10px 10px 0 0;color:#fff}
+.colm .lineup{border-top:5px solid var(--ink)}
+.colm .cr{height:34px;font-size:22px;color:var(--pen)}
+.colm .col-hi{background:#FFF3C4}
+.colm .w{animation:wr .5s backwards;color:var(--pen)}
+@keyframes wr{from{opacity:0;transform:translateY(-12px) scale(1.4)}}
+.colm .side{font-family:var(--body);font-size:16px;color:var(--soft);justify-self:start;place-items:center start;width:auto;padding-left:10px;white-space:nowrap}
+.mat{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.bin{min-width:120px;min-height:120px;border:3px solid var(--bc);border-radius:18px;padding:30px 10px 10px;position:relative;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;justify-content:center;max-width:260px;background:color-mix(in srgb,var(--bc) 7%,#fff)}
+.bin .bl{position:absolute;top:0;left:0;right:0;text-align:center;background:var(--bc);color:#fff;font-weight:800;font-size:14px;border-radius:14px 14px 0 0;padding:2px}
+
+/* free play */
+.ctrls{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+.stepper{display:flex;align-items:center;gap:8px;background:#F4F8FE;border-radius:18px;padding:6px 10px;font-weight:800}
+.stepper b{font-family:var(--display);font-size:32px;min-width:1.4em;text-align:center}
+.stepper button{width:44px;height:44px;border-radius:50%;background:var(--paper);border:3px solid var(--line);font-size:24px;font-weight:800}
+.seg{display:flex;border:3px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{padding:8px 18px;font-family:var(--display);font-weight:800;font-size:22px}
+.seg button.on{background:var(--purple);color:#fff}
+
+.finish{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
+.finish .bigstars{font-size:64px;letter-spacing:8px}
+.wmark{display:block;text-align:center;margin-top:16px;font-weight:800;font-size:13px;color:var(--soft)}
+.confetti{position:fixed;top:-20px;z-index:100;pointer-events:none;font-size:26px;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+
+@media (max-width:640px){
+  .hero{grid-template-columns:1fr;text-align:center;justify-items:center;padding:18px}
+  .hero .schoollogo{position:absolute;top:10px;right:10px;width:60px}
+  .mascot{width:54px;height:54px}.mascot.huge{width:90px;height:90px}
+  .card{padding:12px}
+  .numpad button{height:52px;font-size:24px}
+  .opt{font-size:22px;padding:8px 14px}
+  .shead .schoollogo{display:none}
+  .colm .side{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head><body>
+<main class="wrap" id="app"></main>
+<div class="wmark">© Teacher Dima Abuhaifa</div>
+<script>
+(function(){
+"use strict";
+var app=document.getElementById('app');
+
+/* ---------- saved progress (this device only) ---------- */
+var STORE='candySharingCircles.v1';
+var SAVE={};try{SAVE=JSON.parse(localStorage.getItem(STORE)||'{}')||{}}catch(e){SAVE={}}
+SAVE.stars=SAVE.stars||{};
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(SAVE))}catch(e){}}
+
+/* ---------- screens, waiting and stopping ---------- */
+var gen=0,STOP={stop:true};
+window.addEventListener('unhandledrejection',function(e){if(e.reason===STOP)e.preventDefault()});
+function W(ms){var g=gen;return new Promise(function(res,rej){setTimeout(function(){g===gen?res():rej(STOP)},ms)})}
+function guard(p){if(p&&p.catch)p.catch(function(e){if(e!==STOP)console.error(e)})}
+
+/* ---------- sound + voice ---------- */
+var muted=!!SAVE.muted,ac=null;
+function tone(freqs,dur,type){
+  if(muted)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;var t=ac.currentTime+i*dur;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)});
+  }catch(e){}
+}
+var sGood=function(){tone([523,659,784],.1)},sBad=function(){tone([300,220],.15,'sine')},sWin=function(){tone([523,659,784,1047,784,1047,1319],.11)},
+    sPop=function(){tone([880],.05,'sine')},sDraw=function(){tone([500,650,800],.06,'sine')},sSnap=function(){tone([392,523,784],.07)};
+var canSpeak='speechSynthesis' in window;
+function clean(t){return String(t).replace(/<[^>]+>/g,' ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/☐|\?/g,' what ').replace(/\s+/g,' ').trim()}
+function stopSpeech(){if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+function talk(t){
+  var g=gen;
+  return new Promise(function(res,rej){
+    var done=false;function fin(){if(done)return;done=true;g===gen?res():rej(STOP)}
+    var p=clean(t);
+    if(muted||!canSpeak){setTimeout(fin,Math.min(3200,500+p.length*32));return}
+    try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(p);u.rate=.9;u.lang='en-GB';u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){}
+    setTimeout(fin,2200+p.length*85);
+  });
+}
+function speakNum(n){if(muted||!canSpeak)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(String(n));u.rate=1.15;u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- helpers ---------- */
+function h(tag,attrs,kids){
+  var el=document.createElement(tag);
+  if(attrs)for(var k in attrs){var v=attrs[k];if(v==null)continue;
+    if(k==='class')el.className=v;else if(k==='html')el.innerHTML=v;else if(k.slice(0,2)==='on')el.addEventListener(k.slice(2),v);else if(k==='style')el.style.cssText=v;else el.setAttribute(k,v)}
+  (kids||[]).forEach(function(c){if(c==null)return;el.appendChild(typeof c==='string'?document.createTextNode(c):c)});
+  return el;
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function rep(s,n){var o=[];for(var i=0;i<n;i++)o.push(s);return o}
+function near(n,min){var o=[n],c=[n+1,n-1,n+2,n-2,n+10,n-10];for(var i=0;i<c.length&&o.length<3;i++)if(c[i]>=(min||0)&&o.indexOf(c[i])<0)o.push(c[i]);return o}
+function starStr(n){var s='';for(var i=0;i<3;i++)s+='<span class="'+(i<n?'star-on':'star-off')+'">★</span>';return s}
+function confetti(){var e=['🍬','⭐','🎉','🍭','✨'];for(var i=0;i<26;i++){var c=h('div',{class:'confetti',style:'left:'+Math.random()*100+'vw;animation-delay:'+Math.random()*.8+'s'},[e[i%e.length]]);document.body.appendChild(c);setTimeout(function(c){return function(){c.remove()}}(c),3400)}}
+var PLACE=['ones','tens','hundreds','thousands'],PL=['O','T','H','Th'],PCOL=['var(--one)','var(--ten)','var(--hun)','var(--purple)'];
+var MC=['#E0559B','#FF7A3D','#2F7BF5','#1FA563','#7A4CE0','#E8A600'];
+var KC=['#7A4CE0','#E0559B','#1FA563','#2F7BF5','#FF7A3D','#00A3B4','#C0392B','#8E5A2B','#5B6B8F','#D81B60'];
+var SKIN=['#F6C9A0','#E0A877','#C68642','#8D5524','#F1C27D'],HAIR=['#3B2A1A','#1D1D1D','#6B3E1F','#D9A441','#A0522D'];
+
+var MASCOT='<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><circle cx="78" cy="22" r="13" fill="#2F7BF5" stroke="#1D2B4F" stroke-width="3"/><circle cx="48" cy="56" r="38" fill="#FF7A3D" stroke="#1D2B4F" stroke-width="4"/><circle cx="35" cy="50" r="8" fill="#fff"/><circle cx="61" cy="50" r="8" fill="#fff"/><circle cx="36" cy="51" r="4" fill="#1D2B4F"/><circle cx="62" cy="51" r="4" fill="#1D2B4F"/><circle cx="26" cy="64" r="5" fill="#FF9FA8" opacity=".8"/><circle cx="70" cy="64" r="5" fill="#FF9FA8" opacity=".8"/><path d="M35 66 Q50 80 65 66" stroke="#1D2B4F" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+function mascot(cls){return h('div',{class:'mascot '+(cls||''),'aria-hidden':'true',html:MASCOT})}
+function schoolLogo(){return h('img',{class:'schoollogo',src:'img/insightia-logo.png',alt:'Insightia International Academy'})}
+
+/* ---------- kids (circles) and candy (lines) ---------- */
+function faceSVG(i){
+  var s=SKIN[i%5],hc=HAIR[(i*3+1)%5];
+  return '<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="15" fill="'+s+'" stroke="#1D2B4F" stroke-width="2"/>'+
+    '<path d="M5.5 19 Q8 4 20 5 Q32 4 34.5 19 Q30 11 20 11.5 Q10 11 5.5 19Z" fill="'+hc+'" stroke="#1D2B4F" stroke-width="1.5"/>'+
+    '<circle cx="14.5" cy="21" r="2.1" fill="#1D2B4F"/><circle cx="25.5" cy="21" r="2.1" fill="#1D2B4F"/>'+
+    '<path d="M14 27 Q20 32.5 26 27" stroke="#1D2B4F" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+}
+function makeKid(i,drawn){
+  var el=h('div',{class:'kid'+(drawn?' drawn':''),style:'--kc:'+KC[i%KC.length]});
+  el.innerHTML='<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg>'+faceSVG(i);
+  el._marks=h('div',{class:'marks'});el._num=h('div',{class:'knum'});
+  el.appendChild(el._marks);el.appendChild(el._num);el._n=0;
+  return el;
+}
+function setNum(kid,n){kid._num.textContent=n;kid._num.classList.remove('on');void kid._num.offsetWidth;kid._num.classList.add('on')}
+var mcount=0;
+function candySVG(c){return '<svg viewBox="0 0 28 17" aria-hidden="true"><path d="M7 8.5 L1 2 L1 15Z M21 8.5 L27 2 L27 15Z" fill="'+c+'" stroke="#1D2B4F" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="14" cy="8.5" rx="8" ry="6.5" fill="'+c+'" stroke="#1D2B4F" stroke-width="1.4"/><path d="M10 5 Q14 8.5 10 12 M14 4 Q18 8.5 14 13" stroke="#fff" stroke-width="1.3" fill="none" opacity=".7"/></svg>'}
+function newMark(color){
+  var c=color||MC[(mcount++)%MC.length];
+  var m=h('span',{class:'mk'+(SAVE.candy?' cd':''),style:'--mc:'+c});
+  if(SAVE.candy)m.innerHTML=candySVG(c);
+  return m;
+}
+function addMark(kid,color,noanim){var m=newMark(color);if(noanim)m.classList.add('noanim');kid._marks.appendChild(m);kid._n++;return m}
+function kidsRow(host,n,drawn,cls){
+  var row=h('div',{class:'kids'+(cls?' '+cls:'')});host.appendChild(row);
+  var K=[];for(var i=0;i<n;i++){var k=makeKid(i,drawn);row.appendChild(k);K.push(k)}
+  K.row=row;return K;
+}
+function fillKids(K,b,colorPerKid){K.forEach(function(k,i){for(var j=0;j<b;j++)addMark(k,colorPerKid?MC[i%MC.length]:null,true)})}
+function counter(host,label){
+  var el=h('div',{class:'counter'},[h('b',null,['0']),h('span',null,[label])]);host.appendChild(el);
+  var b=el.querySelector('b');
+  return {el:el,set:function(n){b.textContent=n;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')},label:function(t){el.querySelector('span').textContent=t}};
+}
+function eq(host,html,cls){var e=h('div',{class:'eq'+(cls?' '+cls:''),html:html});host.appendChild(e);return e}
+function flyTo(src,dst,newEl,ms){
+  ms=ms||420;
+  return new Promise(function(res){
+    var r1=src.getBoundingClientRect();newEl.style.visibility='hidden';newEl.classList.add('noanim');dst.appendChild(newEl);
+    var r2=newEl.getBoundingClientRect();
+    var g=src.cloneNode(true);g.classList.add('ghost');g.classList.remove('hl');
+    g.style.position='fixed';g.style.left=r1.left+'px';g.style.top=r1.top+'px';g.style.margin='0';g.style.zIndex='99';g.style.animation='none';
+    document.body.appendChild(g);src.remove();
+    var dx=r2.left-r1.left,dy=r2.top-r1.top,fin=false;
+    function end(){if(fin)return;fin=true;g.remove();newEl.style.visibility='';res()}
+    try{var an=g.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+dx*.6+'px,'+(dy*.6-40)+'px) scale(1.5)'},{transform:'translate('+dx+'px,'+dy+'px) scale(1)'}],{duration:ms,easing:'ease-in-out'});an.onfinish=end}catch(e){end()}
+    setTimeout(end,ms+250);
+  });
+}
+
+/* ---------- questions ---------- */
+var CUR=null;
+function mistake(){if(CUR)CUR.mistakes++}
+function ask(host,q,opts,right,cb){
+  host.innerHTML='';var done=false;
+  if(q)host.appendChild(h('div',{class:'task',html:q}));
+  var row=h('div',{class:'choices'});
+  shuffle(opts).forEach(function(o){
+    var b=h('button',{class:'opt',html:String(o)});
+    b.onclick=function(){
+      if(done)return;
+      if(String(o)===String(right)){done=true;b.classList.add('right');sGood();setTimeout(function(){cb&&cb()},350)}
+      else{b.classList.add('wrongpick');sBad();mistake();setTimeout(function(){b.classList.remove('wrongpick')},700)}
+    };
+    row.appendChild(b);
+  });
+  host.appendChild(row);
+}
+function askP(host,q,opts,right){return new Promise(function(res){ask(host,q,opts,right,res)})}
+function numpad(host,q,right,cb,hint){
+  host.innerHTML='';
+  var box=h('div',{class:'npbox'});host.appendChild(box);
+  if(q)box.appendChild(h('div',{class:'task',html:q}));
+  var disp=h('div',{class:'npdisp'},[' ']),val='',tries=0,solved=false,hintEl=h('div',{class:'hint'});
+  box.appendChild(disp);
+  function setv(v){if(solved)return;val=v.slice(0,4);disp.textContent=val||' '}
+  var pad=h('div',{class:'numpad'});
+  '1234567890'.split('').forEach(function(d){pad.appendChild(h('button',{onclick:function(){sPop();setv(val+d)}},[d]))});
+  pad.appendChild(h('button',{'aria-label':'delete',onclick:function(){setv(val.slice(0,-1))}},['⌫']));
+  pad.appendChild(h('button',{class:'ok','aria-label':'check',onclick:check},['✓']));
+  box.appendChild(pad);box.appendChild(hintEl);
+  function check(){
+    if(!val||solved)return;
+    if(+val===right){solved=true;sGood();disp.classList.add('right');box.classList.add('solved');hintEl.innerHTML='';document.removeEventListener('keydown',kd);setTimeout(function(){cb&&cb()},300)}
+    else{sBad();mistake();tries++;disp.classList.add('wrong');setTimeout(function(){disp.classList.remove('wrong');setv('')},600);
+      if(hint){var t=hint(tries);hintEl.innerHTML='💡 '+t;guard(talk(t))}}
+  }
+  function kd(e){if(!document.body.contains(box)){document.removeEventListener('keydown',kd);return}
+    if(/^[0-9]$/.test(e.key))setv(val+e.key);else if(e.key==='Backspace')setv(val.slice(0,-1));else if(e.key==='Enter')check()}
+  document.addEventListener('keydown',kd);
+}
+function numpadP(host,q,right,hint){return new Promise(function(res){numpad(host,q,right,res,hint)})}
+function choicesFor(n){return shuffle(near(n,1))}
+
+/* ---------- top bar ---------- */
+function topBar(back){
+  var b=h('div',{class:'bar'});
+  if(back)b.appendChild(h('button',{class:'pill',onclick:home},['← All stations']));
+  else b.appendChild(h('a',{class:'pill',href:'../'},['← Grade 3 games']));
+  b.appendChild(h('div',{class:'grow'}));
+  var d=h('button',{class:'pill',title:'Draw candy as lines or as sweets'},[SAVE.candy?'🍬 Candy':'✏️ Lines']);
+  d.onclick=function(){SAVE.candy=!SAVE.candy;persist();d.textContent=SAVE.candy?'🍬 Candy':'✏️ Lines'};
+  b.appendChild(d);
+  var m=h('button',{class:'pill'},[muted?'🔇 Sound':'🔊 Sound']);
+  m.onclick=function(){muted=!muted;SAVE.muted=muted;persist();m.textContent=muted?'🔇 Sound':'🔊 Sound';if(muted)stopSpeech()};
+  b.appendChild(m);
+  app.appendChild(b);
+}
+
+/* =====================================================================
+   DEMOS (the animated "watch me" parts, reused in free play)
+   ===================================================================== */
+async function demoMultiply(c,a,b,host){
+  host=host||c.stage;
+  var top=h('div',{class:'row'});host.appendChild(top);
+  var cnt=counter(top,'candies');
+  await c.say(a+' × '+b+' means <b>'+a+' groups of '+b+'</b>. The first number tells us how many kids. I draw <b>'+a+' circles</b>.');
+  var row=h('div',{class:'kids'});host.appendChild(row);var K=[];
+  for(var i=0;i<a;i++){var k=makeKid(i);row.appendChild(k);K.push(k);sDraw();speakNum(i+1);await W(750)}
+  await c.say('The second number tells us how many candies <b>each</b> kid gets: '+b+'. I draw '+b+' lines in every circle and count them all.');
+  var t=0;
+  for(i=0;i<a;i++){K[i].classList.add('next');
+    for(var j=0;j<b;j++){addMark(K[i]);t++;cnt.set(t);speakNum(t);sPop();await W(560)}
+    K[i].classList.remove('next');setNum(K[i],b);await W(250)}
+  var e=h('div',{class:'eqs'});host.appendChild(e);
+  eq(e,rep(b,a).join(' + ')+' = '+(a*b),'sm');
+  eq(e,a+' <span class="x">×</span> '+b+' = '+(a*b));
+  sWin();
+  await c.say('We counted '+(a*b)+' candies. So '+a+' × '+b+' = '+(a*b)+'!');
+  return K;
+}
+async function demoShare(c,T,a,host){
+  host=host||c.stage;
+  var b=T/a;
+  var jar=h('div',{class:'jar'},[h('span',{class:'jl'},['🍬 '+T+' candies to share'])]);host.appendChild(jar);
+  for(var i=0;i<T;i++)jar.appendChild(newMark());
+  var top=h('div',{class:'row'});host.appendChild(top);
+  var cnt=counter(top,'given out');
+  await c.say(T+' ÷ '+a+' means <b>share '+T+' candies</b> fairly between <b>'+a+' kids</b>. First I draw '+a+' circles.');
+  var row=h('div',{class:'kids'});host.appendChild(row);var K=[];
+  for(i=0;i<a;i++){var k=makeKid(i);row.appendChild(k);K.push(k)
+    ;sDraw();speakNum(i+1);await W(750)}
+  await c.say('Now I give <b>one candy to each kid</b>, again and again, like dealing cards. Count with me!');
+  for(var t=0;t<T;t++){
+    var kid=K[t%a];kid.classList.add('next');
+    var src=jar.querySelector('.mk');
+    await flyTo(src,kid._marks,newMark(src.style.getPropertyValue('--mc')),380);
+    kid._n++;cnt.set(t+1);speakNum(t+1);sPop();
+    kid.classList.remove('next');await W(260);
+  }
+  jar.classList.add('empty');
+  K.forEach(function(k){setNum(k,b)});
+  var e=h('div',{class:'eqs'});host.appendChild(e);
+  eq(e,T+' <span class="x">÷</span> '+a+' = '+b);
+  sWin();
+  await c.say('All '+T+' are shared. Each kid got '+b+'. So '+T+' ÷ '+a+' = '+b+'!');
+  return K;
+}
+
+/* =====================================================================
+   STATIONS
+   ===================================================================== */
+function fillBox(c,v){var bx=c.stage.querySelector('.eq .bx');if(bx){bx.textContent=v;bx.style.borderStyle='solid';bx.style.color='var(--good)';bx.style.borderColor='var(--good)';bx.style.background='var(--good-soft)'}}
+function W_(fn){return {kind:'watch',run:fn}}
+function D_(fn){return {kind:'do',run:fn}}
+function facts(n,aMin,aMax,bMin,bMax){var out=[],seen={},tries=0;while(out.length<n&&tries++<500){var a=ri(aMin,aMax),b=ri(bMin,bMax);var k=a+'x'+b;if(seen[k])continue;seen[k]=1;out.push([a,b])}return out}
+
+/* ---- 1. Equal groups ---- */
+function egRound(eqd){
+  return D_(async function(c){
+    var a=ri(2,4),b=ri(2,6),counts=rep(b,a);
+    if(!eqd){var k=ri(0,a-1);counts[k]=b>2&&Math.random()<.5?b-ri(1,Math.min(2,b-2)):b+ri(1,2)}
+    var K=kidsRow(c.stage,a,true);
+    K.forEach(function(kid,i){for(var j=0;j<counts[i];j++)addMark(kid,MC[i%MC.length],true)});
+    var q=h('div',{class:'qarea'});c.stage.appendChild(q);
+    guard(c.say('Look at the kids. Does every kid have the <b>same</b> number of candies? Count them!'));
+    await askP(q,'Are these <b>equal groups</b>?',['Yes','No'],eqd?'Yes':'No');
+    K.forEach(function(k,i){setNum(k,counts[i])});
+    if(!eqd){q.innerHTML='';q.appendChild(h('div',{class:'sentence'},['Not equal: '+counts.join(', ')]));
+      await c.say('Right! '+counts.join(', ')+'. They are <b>not</b> the same, so these are <b>not equal groups</b>. Not fair!');c.ready();return}
+    guard(c.say('Yes! Every kid has '+b+'. These are equal groups.'));
+    await askP(q,'How many <b>groups</b>? (How many kids?)',choicesFor(a),a);
+    await askP(q,'How many candies in <b>each</b> group?',choicesFor(b),b);
+    q.innerHTML='';q.appendChild(h('div',{class:'sentence',html:a+' groups of '+b}));
+    sWin();await c.say('Yes! <b>'+a+' groups of '+b+'</b>.');c.ready();
+  });
+}
+function st1(){
+  var r=shuffle([true,true,true,false,false]);
+  return [W_(async function(c){
+    var K=kidsRow(c.stage,3,false);
+    await c.say('Meet 3 kids. Each circle is one kid. Let\'s give every kid 4 candies. Each line is one candy.');
+    for(var i=0;i<3;i++){for(var j=0;j<4;j++){addMark(K[i],MC[i]);speakNum(j+1);sPop();await W(520)}setNum(K[i],4);await W(300)}
+    c.stage.appendChild(h('div',{class:'sentence'},['3 groups of 4']));
+    await c.say('Every kid has 4. Same number, fair sharing! We call these <b>equal groups</b>: 3 groups of 4.');
+    c.ready();
+  })].concat(r.map(egRound));
+}
+
+/* ---- 2. Groups of = times ---- */
+function numberLine(host,max,step){
+  var Wd=680,Hh=120,pad=22,y=86,NS='http://www.w3.org/2000/svg';
+  var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 '+Wd+' '+Hh);s.setAttribute('class','nline');
+  function X(v){return pad+v*(Wd-2*pad)/max}
+  function add(tag,at,txt){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;s.appendChild(e);return e}
+  add('line',{x1:X(0),y1:y,x2:X(max),y2:y,stroke:'#1D2B4F','stroke-width':3});
+  for(var v=0;v<=max;v++){var big=v%step===0;add('line',{x1:X(v),y1:y-(big?10:5),x2:X(v),y2:y+(big?10:5),stroke:'#1D2B4F','stroke-width':big?3:1.5});
+    if(big)add('text',{x:X(v),y:y+30,'text-anchor':'middle','font-family':'Baloo 2, sans-serif','font-weight':800,'font-size':20,fill:'#5B6B8F'},v)}
+  host.appendChild(s);
+  return {jump:function(from,to,color){
+    var x1=X(from),x2=X(to),mid=(x1+x2)/2;
+    add('path',{d:'M'+x1+' '+(y-4)+' Q'+mid+' '+(y-80)+' '+x2+' '+(y-4),class:'jump',stroke:color});
+    var t=add('text',{x:mid,y:y-46,'text-anchor':'middle','font-family':'Baloo 2, sans-serif','font-weight':800,'font-size':20,fill:color},'+'+(to-from));
+    t.style.animation='eqin .4s .3s backwards';
+  }};
+}
+function raRound(a,b){
+  return D_(async function(c){
+    var P=a*b;
+    var K=kidsRow(c.stage,a,true);
+    K.forEach(function(k,i){for(var j=0;j<b;j++)addMark(k,MC[i%MC.length],true)});
+    var nl=numberLine(c.stage,P,b);
+    var q=h('div',{class:'qarea'});c.stage.appendChild(q);
+    q.appendChild(h('div',{class:'task'},['Tap each kid to add their '+b+' candies.']));
+    guard(c.say('Don\'t count one by one. Tap each kid, and we jump on '+b+' each time!'));
+    var t=0,tapped=0;
+    await new Promise(function(res){
+      K.forEach(function(k,i){k.classList.add('tap','next');
+        k.onclick=function(){if(k._done)return;k._done=true;k.classList.remove('next','tap');
+          nl.jump(t,t+b,KC[i%KC.length]);t+=b;tapped++;setNum(k,t);speakNum(t);sSnap();
+          if(tapped===a)setTimeout(res,600)}});
+    });
+    await askP(q,'Which <b>adding</b> matches the picture?',[rep(b,a).join(' + '),a+' + '+b,rep(b,a+1).join(' + ')],rep(b,a).join(' + '));
+    var e=h('div',{class:'eqs'});c.stage.insertBefore(e,q);
+    eq(e,rep(b,a).join(' + ')+' = '+P,'sm');
+    guard(c.say('Yes! '+rep(b,a).join(' + ')+' = '+P+'. Now the short way to write it.'));
+    await askP(q,'Which <b>times</b> sentence means '+a+' groups of '+b+'?',[a+' × '+b,a+' + '+b,(a+1)+' × '+b],a+' × '+b);
+    eq(e,a+' <span class="x">×</span> '+b+' = '+P);q.innerHTML='';sWin();
+    await c.say(a+' groups of '+b+' is '+a+' times '+b+'. '+a+' × '+b+' = '+P+'.');c.ready();
+  });
+}
+function st2(){
+  return [W_(async function(c){
+    var K=kidsRow(c.stage,3,true);fillKids(K,4,true);
+    var top=h('div',{class:'row'});c.stage.insertBefore(top,K.row);var cnt=counter(top,'counted');
+    await c.say('How many candies are there altogether? We can count them one by one…');
+    var n=0;for(var i=0;i<3;i++){var ms=K[i]._marks.children;for(var j=0;j<ms.length;j++){ms[j].classList.add('hl');n++;cnt.set(n);speakNum(n);await W(420);ms[j].classList.remove('hl');ms[j].classList.add('counted')}}
+    await c.say('12! But counting one by one is slow. Every kid has 4, so let\'s <b>jump by 4</b> instead.');
+    K.forEach(function(k){[].forEach.call(k._marks.children,function(m){m.classList.remove('counted')})});
+    var nl=numberLine(c.stage,12,4),t=0;
+    for(i=0;i<3;i++){K[i].classList.add('next');nl.jump(t,t+4,KC[i]);t+=4;setNum(K[i],t);cnt.set(t);speakNum(t);sSnap();await W(1100);K[i].classList.remove('next')}
+    var e=h('div',{class:'eqs'});c.stage.appendChild(e);
+    eq(e,'4 + 4 + 4 = 12','sm');await c.say('4 + 4 + 4 = 12. This is <b>repeated adding</b>.');
+    c.stage.appendChild(h('div',{class:'sentence'},['3 groups of 4 = 12']));await c.say('We added 3 groups of 4.');
+    eq(e,'3 <span class="x">×</span> 4 = 12');
+    c.stage.appendChild(h('div',{class:'tip',html:'<span class="x">×</span> means <b>groups of</b>. &nbsp;3 × 4 = 3 groups of 4.'}));
+    await c.say('Mathematicians write it the short way: 3 × 4 = 12. The times sign means <b>groups of</b>.');c.ready();
+  })].concat(facts(4,2,5,2,5).map(function(f){return raRound(f[0],f[1])}));
+}
+
+/* ---- 3. Draw and multiply ---- */
+function mulRound(a,b,tip){
+  return D_(async function(c){
+    var P=a*b;
+    c.stage.appendChild(h('div',{class:'eq',html:a+' <span class="x">×</span> '+b+' = <span class="bx">?</span>'}));
+    var top=h('div',{class:'row'});c.stage.appendChild(top);
+    var row=h('div',{class:'kids'});c.stage.appendChild(row);
+    var q=h('div',{class:'qarea'});c.stage.appendChild(q);
+    guard(c.say(a+' × '+b+' means '+a+' groups of '+b+'. How many circles do we draw?'));
+    await askP(q,'How many <b>circles</b> (kids) do we draw?',shuffle([a,b,P].filter(function(v,i,s){return s.indexOf(v)===i}).concat(a===b?[a+1]:[])),a);
+    q.innerHTML='';var K=[];
+    var btn=h('button',{class:'big pur'},['✏️ Draw a circle']);q.appendChild(btn);
+    guard(c.say('Tap the pencil to draw '+a+' circles.'));
+    await new Promise(function(res){btn.onclick=function(){if(K.length>=a)return;var k=makeKid(K.length);row.appendChild(k);K.push(k);sDraw();speakNum(K.length);if(K.length===a){btn.disabled=true;setTimeout(res,700)}}});
+    q.innerHTML='';
+    var cnt=counter(top,'candies');
+    q.appendChild(h('div',{class:'task',html:'Give <b>each</b> kid '+b+' candies. Tap a kid to draw one line.'}));
+    guard(c.say('Now give each kid '+b+' candies. Tap a kid to draw one line. Count out loud!'));
+    var t=0;
+    await new Promise(function(res){
+      K.forEach(function(k){k.classList.add('tap');
+        k.onclick=function(){
+          if(k._n>=b){k.classList.remove('shake');void k.offsetWidth;k.classList.add('shake');guard(talk('This kid already has '+b+'!'));return}
+          addMark(k);t++;cnt.set(t);speakNum(t);sPop();
+          if(k._n===b){k.classList.remove('tap');setNum(k,b)}
+          if(t===P){setTimeout(res,600)}
+        }});
+    });
+    await c.say('You counted them all! So, what is '+a+' × '+b+'?');
+    await numpadP(q,a+' × '+b+' = ?',P,function(n){return 'Look at the yellow counter: you counted '+P+' candies.'});
+    q.innerHTML='';
+    var e=h('div',{class:'eqs'});c.stage.appendChild(e);
+    eq(e,rep(b,a).join(' + ')+' = '+P,'sm');eq(e,a+' <span class="x">×</span> '+b+' = '+P);
+    fillBox(c,P);
+    if(tip)c.stage.appendChild(h('div',{class:'tip'},['✏️ Now draw '+a+' × '+b+' in your book: '+a+' circles with '+b+' lines in each.']));
+    sWin();await c.say('Brilliant! '+a+' × '+b+' = '+P+'.'+(tip?' Now try drawing it in your book too!':''));c.ready();
+  });
+}
+function st3(){
+  var f=facts(5,2,5,2,6);
+  return [W_(async function(c){await demoMultiply(c,3,4);c.ready()})].concat(f.map(function(x,i){return mulRound(x[0],x[1],i===f.length-1)}));
+}
+
+/* ---- 4. Share and divide ---- */
+function divRound(a,b,tip){
+  return D_(async function(c){
+    var T=a*b;
+    c.stage.appendChild(h('div',{class:'eq',html:T+' <span class="x">÷</span> '+a+' = <span class="bx">?</span>'}));
+    var jar=h('div',{class:'jar'},[h('span',{class:'jl'},['🍬 '+T+' candies to share'])]);c.stage.appendChild(jar);
+    for(var i=0;i<T;i++)jar.appendChild(newMark());
+    var top=h('div',{class:'row'});c.stage.appendChild(top);
+    var row=h('div',{class:'kids'});c.stage.appendChild(row);
+    var q=h('div',{class:'qarea'});c.stage.appendChild(q);
+    guard(c.say(T+' ÷ '+a+' means share '+T+' candies between '+a+' kids. How many circles do we draw?'));
+    var opts=[a,T];if(b!==a)opts.push(b);else opts.push(a+1);
+    await askP(q,'How many <b>circles</b> (kids) do we draw?',shuffle(opts),a);
+    q.innerHTML='';var K=[];
+    var btn=h('button',{class:'big pur'},['✏️ Draw a circle']);q.appendChild(btn);
+    guard(c.say('Tap the pencil to draw '+a+' circles.'));
+    await new Promise(function(res){btn.onclick=function(){if(K.length>=a)return;var k=makeKid(K.length);row.appendChild(k);K.push(k);sDraw();speakNum(K.length);if(K.length===a){btn.disabled=true;setTimeout(res,700)}}});
+    q.innerHTML='';
+    var cnt=counter(top,'given out');
+    q.appendChild(h('div',{class:'task',html:'Share fairly: tap a kid to give them <b>one</b> candy from the jar.'}));
+    guard(c.say('Share fairly. Tap a kid to give one candy. Give one to every kid, then start again.'));
+    var t=0,busy=false;
+    function mark(){var m=Math.min.apply(null,K.map(function(k){return k._n}));K.forEach(function(k){k.classList.toggle('next',k._n===m&&t<T)})}
+    mark();
+    await new Promise(function(res){
+      K.forEach(function(k){k.classList.add('tap');
+        k.onclick=function(){
+          if(busy||t>=T)return;
+          var m=Math.min.apply(null,K.map(function(x){return x._n}));
+          if(k._n>m){k.classList.remove('shake');void k.offsetWidth;k.classList.add('shake');guard(talk('Fair sharing! Give one to every kid first.'));return}
+          busy=true;var src=jar.querySelector('.mk');
+          flyTo(src,k._marks,newMark(src.style.getPropertyValue('--mc')),360).then(function(){
+            k._n++;t++;cnt.set(t);speakNum(t);sPop();busy=false;mark();
+            if(t===T){jar.classList.add('empty');K.forEach(function(x){x.classList.remove('tap');setNum(x,b)});setTimeout(res,600)}
+          });
+        }});
+    });
+    await c.say('The jar is empty! How many candies did each kid get?');
+    await numpadP(q,T+' ÷ '+a+' = ?',b,function(){return 'Count the lines in one circle.'});
+    q.innerHTML='';
+    var e=h('div',{class:'eqs'});c.stage.appendChild(e);
+    eq(e,T+' <span class="x">÷</span> '+a+' = '+b);
+    eq(e,'Check: '+a+' × '+b+' = '+T,'sm');
+    fillBox(c,b);
+    if(tip)c.stage.appendChild(h('div',{class:'tip'},['✏️ Now draw '+T+' ÷ '+a+' in your book: '+a+' circles, then one line in each until you have drawn '+T+'.']));
+    sWin();await c.say('Fantastic! '+T+' ÷ '+a+' = '+b+'. Each kid got '+b+'.'+(tip?' Now try it in your book!':''));c.ready();
+  });
+}
+function st4(){
+  var f=facts(5,2,5,2,5);
+  return [W_(async function(c){await demoShare(c,12,3);c.ready()})].concat(f.map(function(x,i){return divRound(x[0],x[1],i===f.length-1)}));
+}
+
+/* ---- 5. Fact families ---- */
+function triangle(host,a,b,P){
+  var t=h('div',{style:'position:relative;width:200px;height:170px'});
+  t.innerHTML='<svg viewBox="0 0 200 170" width="200" height="170" aria-hidden="true"><path d="M100 10 L190 160 L10 160Z" fill="#EEE7FF" stroke="#7A4CE0" stroke-width="5" stroke-linejoin="round"/></svg>'+
+    '<div style="position:absolute;left:0;right:0;top:44px;text-align:center;font-family:var(--display);font-weight:800;font-size:38px;color:var(--pen)">'+P+'</div>'+
+    '<div style="position:absolute;left:34px;top:110px;font-family:var(--display);font-weight:800;font-size:34px">'+a+'</div>'+
+    '<div style="position:absolute;right:34px;top:110px;font-family:var(--display);font-weight:800;font-size:34px">'+b+'</div>'+
+    '<div style="position:absolute;left:0;right:0;top:112px;text-align:center;font-weight:800;color:var(--purple);font-size:22px">× ÷</div>';
+  host.appendChild(t);return t;
+}
+function ffRound(a,b,think){
+  return D_(async function(c){
+    var P=a*b;
+    var wrapr=h('div',{class:'row',style:'justify-content:center;gap:20px;align-items:center'});c.stage.appendChild(wrapr);
+    triangle(wrapr,a,b,P);
+    var list=h('div',{class:'eqs'});wrapr.appendChild(list);
+    var q=h('div',{class:'qarea'});c.stage.appendChild(q);
+    if(think){
+      guard(c.say('Use a times fact to divide! To work out '+P+' ÷ '+a+', think: '+a+' times what makes '+P+'?'));
+      eq(list,P+' <span class="x">÷</span> '+a+' = <span class="bx">?</span>','sm');
+      eq(list,'Think: '+a+' × <span class="bx">?</span> = '+P,'sm');
+      await askP(q,a+' × ? = '+P,choicesFor(b),b);
+      list.innerHTML='';eq(list,a+' × '+b+' = '+P,'sm');eq(list,P+' <span class="x">÷</span> '+a+' = '+b,'sm');q.innerHTML='';
+      sWin();await c.say('Yes! '+a+' × '+b+' = '+P+', so '+P+' ÷ '+a+' = '+b+'.');c.ready();return;
+    }
+    var F=[[a,'×',b,P],[b,'×',a,P],[P,'÷',a,b],[P,'÷',b,a]];
+    if(a===b)F=[[a,'×',b,P],[P,'÷',a,b]];
+    guard(c.say('These three numbers are a family: '+a+', '+b+' and '+P+'. Find the missing numbers!'));
+    var rows=F.map(function(f){return eq(list,f[0]+' <span class="x">'+f[1]+'</span> '+f[2]+' = <span class="bx">?</span>','sm')});
+    for(var i=0;i<F.length;i++){
+      var f=F[i];rows[i].style.background='#FFF3C4';rows[i].style.borderRadius='12px';
+      await askP(q,f[0]+' '+f[1]+' '+f[2]+' = ?',choicesFor(f[3]),f[3]);
+      rows[i].innerHTML=f[0]+' <span class="x">'+f[1]+'</span> '+f[2]+' = '+f[3];rows[i].style.background='';speakNum(f[3]);
+    }
+    q.innerHTML='';sWin();await c.say('The whole family! Multiplying and dividing use the same three numbers.');c.ready();
+  });
+}
+function st5(){
+  var f=facts(4,2,5,2,6);
+  return [W_(async function(c){
+    var K=kidsRow(c.stage,3,true);fillKids(K,4,true);K.forEach(function(k){setNum(k,4)});
+    var wrapr=h('div',{class:'row',style:'justify-content:center;gap:20px;align-items:center'});c.stage.appendChild(wrapr);
+    var tri=triangle(wrapr,3,4,12);tri.style.visibility='hidden';
+    var list=h('div',{class:'eqs'});wrapr.appendChild(list);
+    await c.say('3 kids, 4 candies each. 3 groups of 4 is 12.');eq(list,'3 <span class="x">×</span> 4 = 12','sm');
+    await c.say('Swap the numbers, same answer: 4 groups of 3 is also 12.');eq(list,'4 <span class="x">×</span> 3 = 12','sm');
+    await c.say('Now go backwards! Share 12 candies between 3 kids: each kid gets 4.');eq(list,'12 <span class="x">÷</span> 3 = 4','sm');
+    await c.say('Share 12 candies between 4 kids: each kid gets 3.');eq(list,'12 <span class="x">÷</span> 4 = 3','sm');
+    tri.style.visibility='';sSnap();
+    await c.say('3, 4 and 12 are a <b>fact family</b>. Division is multiplication backwards!');
+    c.stage.appendChild(h('div',{class:'tip'},['To divide, think of a times fact: 12 ÷ 3 = ?  →  3 × ? = 12']));
+    await c.say('To work out 12 divided by 3, think: 3 times what makes 12?');c.ready();
+  })].concat(f.slice(0,3).map(function(x){return ffRound(x[0],x[1],false)})).concat([ffRound(f[3][0],f[3][1],true),(function(){var g=facts(1,3,5,3,6)[0];return ffRound(g[0],g[1],true)})()]);
+}
+
+/* ---- 6. Arrays ---- */
+function arrayStage(host,r,cN,hidden){
+  var D=34,G=12,st=h('div',{class:'arr'});host.appendChild(st);
+  var dots=[],R=r,C=cN;
+  for(var i=0;i<r;i++)for(var j=0;j<cN;j++){var el=h('div',{class:'adot'+(hidden?' hid':''),style:'--mc:'+MC[i%MC.length]});st.appendChild(el);dots.push({i:i,j:j,el:el})}
+  function layout(tr){R=tr?cN:r;C=tr?r:cN;st.style.width=(C*(D+G)-G)+'px';st.style.height=(R*(D+G)-G)+'px';
+    dots.forEach(function(d){var ii=tr?d.j:d.i,jj=tr?d.i:d.j;d.el.style.left=jj*(D+G)+'px';d.el.style.top=ii*(D+G)+'px'})}
+  layout(false);
+  return {st:st,dots:dots,layout:layout,
+    row:function(i){return dots.filter(function(d){return d.i===i})},
+    hits:function(onTap){var hs=[];for(var i=0;i<r;i++){var hb=h('div',{class:'rowhit want',style:'left:-8px;top:'+(i*(D+G)-5)+'px;width:'+(cN*(D+G)-G+16)+'px;height:'+(D+10)+'px'});hb._i=i;st.appendChild(hb);hs.push(hb);(function(hb){hb.onclick=function(){onTap(hb)}})(hb)}return hs}};
+}
+function arrRound(r,cN){
+  return D_(async function(c){
+    var P=r*cN,A=arrayStage(c.stage,r,cN,false);
+    var top=h('div',{class:'row'});c.stage.insertBefore(top,A.st);var cnt=counter(top,'counted');
+    var q=h('div',{class:'qarea'});c.stage.appendChild(q);
+    q.appendChild(h('div',{class:'task'},['Tap each row to count it.']));
+    guard(c.say('An array! Tap each row. Every row has the same number, so count by '+cN+'s.'));
+    var t=0,n=0;
+    await new Promise(function(res){A.hits(function(hb){if(hb._done)return;hb._done=true;hb.classList.remove('want');hb.classList.add('done');t+=cN;n++;
+      hb.appendChild(h('span',{class:'rt'},[String(t)]));cnt.set(t);speakNum(t);sSnap();if(n===r)setTimeout(res,500)})});
+    await askP(q,'How many <b>rows</b>? How many in <b>each</b> row? Pick the times sentence.',[r+' × '+cN,r+' + '+cN,r+' × '+(cN+1)],r+' × '+cN);
+    var e=h('div',{class:'eqs'});c.stage.insertBefore(e,q);eq(e,r+' <span class="x">×</span> '+cN+' = '+P);
+    q.innerHTML='';
+    var tb=h('button',{class:'big pur'},['↻ Turn the array']);q.appendChild(tb);
+    guard(c.say(r+' rows of '+cN+' is '+P+'. What happens if we turn it?'));
+    await new Promise(function(res){tb.onclick=function(){tb.disabled=true;A.st.querySelectorAll('.rowhit').forEach(function(x){x.remove()});A.layout(true);sSnap();setTimeout(res,1000)}});
+    await askP(q,'Now there are '+cN+' rows of '+r+'. What is '+cN+' × '+r+'?',choicesFor(P),P);
+    eq(e,cN+' <span class="x">×</span> '+r+' = '+P);q.innerHTML='';sWin();
+    await c.say('Same candies, same answer! '+r+' × '+cN+' and '+cN+' × '+r+' are both '+P+'.');c.ready();
+  });
+}
+function st6(){
+  var f=facts(4,2,5,3,6);
+  return [W_(async function(c){
+    await c.say('Let\'s line the candies up in neat rows. This is called an <b>array</b>.');
+    var A=arrayStage(c.stage,3,4,true);
+    var top=h('div',{class:'row'});c.stage.insertBefore(top,A.st);var cnt=counter(top,'candies');
+    for(var i=0;i<3;i++){var rw=A.row(i);for(var j=0;j<rw.length;j++){rw[j].el.classList.remove('hid');sPop();await W(160)}cnt.set((i+1)*4);speakNum((i+1)*4);await W(800)}
+    var e=h('div',{class:'eqs'});c.stage.appendChild(e);
+    await c.say('3 rows, 4 in each row. Count by 4s: 4, 8, 12. It looks like our 3 kids with 4 candies each!');
+    eq(e,'3 <span class="x">×</span> 4 = 12');
+    await c.say('Now watch. I turn it around.');
+    A.layout(true);sSnap();await W(1100);
+    eq(e,'4 <span class="x">×</span> 3 = 12');
+    await c.say('Now it is 4 rows of 3. Still 12! You can multiply in any order. 3 × 4 = 4 × 3.');c.ready();
+  })].concat(f.map(function(x){return arrRound(x[0],x[1])}));
+}
+
+/* ---- 7 & 8. Big numbers with place-value blocks ---- */
+function blk(type){return h('span',{class:'blk '+type})}
+function digits(n){return String(n).split('').reverse().map(Number)} // [ones,tens,hundreds]
+function legend(host,places){var l=h('div',{class:'legend'});
+  if(places>2)l.appendChild(h('span',{html:'<span class="blk h noanim" style="width:22px;height:22px"></span> hundred = 100'}));
+  l.appendChild(h('span',{html:'<span class="blk t" style="height:30px;width:8px"></span> ten = 10'}));
+  l.appendChild(h('span',{html:'<span class="blk o"></span> one = 1'}));host.appendChild(l)}
+async function fillBlocks(kid,n,slow,cnt){
+  var d=digits(n),types=['o','t','h'],vals=[1,10,100],tot=0;
+  for(var p=d.length-1;p>=0;p--)for(var k=0;k<d[p];k++){kid._marks.appendChild(blk(types[p]));tot+=vals[p];
+    if(slow){if(cnt)cnt.set(tot);speakNum(tot);sPop();await W(slow)}}
+}
+async function demoBig(c,n,b){
+  var d=digits(n),P=n*b,parts=d.map(function(x,p){return x*Math.pow(10,p)}).filter(function(v){return v>0}).reverse();
+  var dd=d.slice().reverse(),names=['','one','two','three','four'];
+  var split=parts.join(' + ');
+  legend(c.stage,d.length);
+  var top=h('div',{class:'row'});c.stage.appendChild(top);var cnt=counter(top,'');
+  await c.say(n+' × '+b+' means '+b+' kids get '+n+' candies each. Candies come in packs: '+(d.length>2?'a big square is 100, ':'')+'a stick is 10 and a little cube is 1.');
+  var row=h('div',{class:'kids bigk'});c.stage.appendChild(row);var K=[];
+  for(var i=0;i<b;i++){var k=makeKid(i);row.appendChild(k);K.push(k);sDraw();await W(500)}
+  cnt.label('in one circle');
+  await c.say('Kid 1 gets '+n+'. Count with me.');
+  await fillBlocks(K[0],n,700,cnt);setNum(K[0],n);
+  await c.say('Now everybody gets '+n+'.');
+  for(i=1;i<b;i++){await fillBlocks(K[i],n,0);setNum(K[i],n);sPop();await W(450)}
+  var pl=h('div',{class:'partials'});c.stage.appendChild(pl);
+  var types=['o','t','h'],vals=[1,10,100],name=['ones','tens','hundreds'],cls=['O','T','H'],sum=[];
+  for(var p=d.length-1;p>=0;p--){
+    if(!d[p])continue;
+    var bl=[];K.forEach(function(k){bl=bl.concat([].slice.call(k._marks.querySelectorAll('.blk.'+types[p])))});
+    await c.say('Let\'s count all the '+name[p]+' together.');
+    cnt.label(name[p]);var t=0;
+    for(var j=0;j<bl.length;j++){bl[j].classList.add('hl');t+=vals[p];cnt.set(t);speakNum(t);await W(p===0?380:520)}
+    await W(300);bl.forEach(function(x){x.classList.remove('hl')});
+    var part=d[p]*vals[p];sum.push(part*b);
+    pl.appendChild(h('div',{class:'pline',html:'<span class="'+cls[p]+'">'+part+'</span> × '+b+' = <span class="'+cls[p]+'">'+(part*b)+'</span>'}));
+    await c.say(part+' × '+b+' = '+(part*b)+'.');
+  }
+  pl.appendChild(h('div',{class:'pline',html:sum.join(' + ')+' = <b>'+P+'</b>'}));
+  await c.say('Add the parts: '+sum.join(' + ')+' = '+P+'.');
+  var e=h('div',{class:'eqs'});c.stage.appendChild(e);
+  eq(e,n+' <span class="x">×</span> '+b+' = '+P);
+  c.stage.appendChild(h('div',{class:'tip',html:'Split the number: '+n+' = '+split+'. Multiply each part, then add.'}));
+  sWin();await c.say('So '+n+' × '+b+' = '+P+'. Split the number into '+(d.length>2?'hundreds, ':'')+'tens and ones, multiply each part, then add!');
+}
+function bigRound(n,b){
+  return D_(async function(c){
+    var d=digits(n),P=n*b,vals=[1,10,100],name=['ones','tens','hundreds'],cls=['O','T','H'],types=['o','t','h'];
+    var parts=[];for(var p=d.length-1;p>=0;p--)if(d[p])parts.push({p:p,v:d[p]*vals[p]});
+    c.stage.appendChild(h('div',{class:'eq',html:n+' <span class="x">×</span> '+b+' = <span class="bx">?</span>'}));
+    legend(c.stage,d.length);
+    var K=kidsRow(c.stage,b,true,'bigk');
+    for(var i=0;i<b;i++){await fillBlocks(K[i],n,0);setNum(K[i],n);sPop();await W(250)}
+    var pl=h('div',{class:'partials'});c.stage.appendChild(pl);
+    var q=h('div',{class:'qarea'});c.stage.appendChild(q);
+    guard(c.say(b+' kids each get '+n+'. First, split '+n+' into '+(d.length>2?'hundreds, ':'')+'tens and ones.'));
+    var right=parts.map(function(x){return x.v}).join(' + ');
+    var w1=d.slice().reverse().join(' + '),w2;
+    if(d.length===2)w2=(d[0]*10)+' + '+d[1];else w2=(d[2]*10)+' + '+(d[1]*10)+' + '+d[0];
+    if(w2===right)w2=(d[d.length-1]+1)*Math.pow(10,d.length-1)+' + '+d[0];
+    await askP(q,'Split '+n+':',[right,w1,w2].filter(function(v,i,s){return s.indexOf(v)===i}),right);
+    pl.appendChild(h('div',{class:'pline',html:n+' = '+parts.map(function(x){return '<span class="'+cls[x.p]+'">'+x.v+'</span>'}).join(' + ')}));
+    var sums=[];
+    for(var k=0;k<parts.length;k++){
+      var x=parts[k],ans=x.v*b;
+      var bl=[];K.forEach(function(kk){bl=bl.concat([].slice.call(kk._marks.querySelectorAll('.blk.'+types[x.p])))});
+      bl.forEach(function(e){e.classList.add('hl')});
+      guard(c.say('Multiply the '+name[x.p]+': '+x.v+' × '+b+'.'));
+      await numpadP(q,'<span class="'+cls[x.p]+'">'+x.v+'</span> × '+b+' = ?',ans,function(tr){
+        if(x.p===0)return d[0]+' × '+b+' = ? Count the little cubes.';
+        return x.v/vals[x.p]+' × '+b+' = '+(x.v/vals[x.p]*b)+', so it is '+(x.v/vals[x.p]*b)+' '+name[x.p]+'.';});
+      bl.forEach(function(e){e.classList.remove('hl')});
+      pl.appendChild(h('div',{class:'pline',html:'<span class="'+cls[x.p]+'">'+x.v+'</span> × '+b+' = <span class="'+cls[x.p]+'">'+ans+'</span>'}));sums.push(ans);
+    }
+    guard(c.say('Now add the parts together.'));
+    await numpadP(q,sums.join(' + ')+' = ?',P,function(){return 'Add the '+(d.length>2?'hundreds, then the ':'')+'tens, then the ones.'});
+    pl.appendChild(h('div',{class:'pline',html:sums.join(' + ')+' = <b>'+P+'</b>'}));
+    q.innerHTML='';fillBox(c,P);var e=h('div',{class:'eqs'});c.stage.appendChild(e);eq(e,n+' <span class="x">×</span> '+b+' = '+P);
+    sWin();await c.say('Super! '+n+' × '+b+' = '+P+'.');c.ready();
+  });
+}
+function twoDigit(){var t=ri(1,4),o=ri(1,9);return t*10+o}
+function st7(){
+  var pool=[[twoDigit(),2],[twoDigit(),3],[ri(1,2)*10+ri(2,9),4],[ri(11,19),5]];
+  return [W_(async function(c){await demoBig(c,23,4);c.ready()})].concat(pool.map(function(x){return bigRound(x[0],x[1])}));
+}
+function st8(){
+  var pool=[[100+ri(1,4)*10+ri(1,9),2],[100+ri(1,3)*10+ri(1,6),3],[200+ri(1,4)*10+ri(1,5),3],[100+ri(1,2)*10+ri(1,5),4]];
+  return [W_(async function(c){await demoBig(c,124,3);c.ready()})].concat(pool.map(function(x){return bigRound(x[0],x[1])}));
+}
+
+/* ---- 9. Written method ---- */
+function column(host,n,b,opts){
+  opts=opts||{};
+  var P=n*b,L=Math.max(String(n).length,String(P).length),side=opts.side;
+  var g=h('div',{class:'colm',style:'grid-template-columns:repeat('+(L+1)+',auto)'+(side?' 1fr':'')});host.appendChild(g);
+  var cells={ans:{},carry:{},top:{},hd:{}};
+  function C(cls,txt,p){var e=h('div',{class:'c '+(cls||'')},[txt==null?'':String(txt)]);g.appendChild(e);if(p!=null){e._p=p}return e}
+  function sideCell(t){if(side){var s=h('div',{class:'c side'},[t||'']);g.appendChild(s);return s}}
+  var nd=digits(n),k,p;
+  C('hd','');for(k=L-1;k>=0;k--){var hd=C('hd',PL[k],k);hd.style.background=PCOL[k];cells.hd[k]=hd}sideCell();
+  C('','');for(k=L-1;k>=0;k--){cells.top[k]=C('',nd[k]!=null?nd[k]:'',k);if(nd[k]!=null)cells.top[k].style.color=PCOL[k]}sideCell();
+  C('','×');for(k=L-1;k>=0;k--)C('',k===0?b:'',k);sideCell();
+  var extra=[];
+  for(var r=0;r<(opts.rows||0);r++){C(r===0?'lineup':'',r===0?'':'+');var rr={};for(k=L-1;k>=0;k--)rr[k]=C(r===0?'lineup':'','',k);extra.push({cells:rr,side:sideCell()})}
+  C('lineup','');for(k=L-1;k>=0;k--)cells.ans[k]=C('lineup','',k);var ansSide=sideCell();
+  if(opts.carry!==false){C('cr','');for(k=L-1;k>=0;k--)cells.carry[k]=C('cr','',k);sideCell()}
+  function write(cell,d){cell.innerHTML='';cell.appendChild(h('span',{class:'w'},[String(d)]));sDraw()}
+  return {
+    hi:function(p){[].forEach.call(g.children,function(e){e.classList.toggle('col-hi',e._p===p&&!e.classList.contains('hd'))})},
+    clear:function(){[].forEach.call(g.children,function(e){e.classList.remove('col-hi')})},
+    ans:function(p,d){write(cells.ans[p],d)},
+    carry:function(p,d){write(cells.carry[p],d)},
+    row:function(r,num,label){var ds=digits(num);for(var i=0;i<ds.length;i++)write(extra[r].cells[i],ds[i]);if(extra[r].side)extra[r].side.textContent=label||''},
+    ansSide:function(t){if(ansSide)ansSide.textContent=t}
+  };
+}
+function st9(){
+  var pool=[[ri(1,3)*10+ri(4,9),ri(3,4)],[ri(1,2)*10+ri(5,9),ri(4,5)],[100+ri(1,3)*10+ri(3,8),ri(3,4)],[200+ri(1,4)*10+ri(4,9),ri(2,3)]];
+  return [
+    W_(async function(c){
+      await c.say('Blocks are great, but numbers are faster! Here is 23 × 4 written in columns. We multiply each part, <b>ones first</b>.');
+      var col=column(c.stage,23,4,{rows:2,carry:false,side:true});
+      col.hi(0);await c.say('Ones: 3 × 4 = 12.');col.row(0,12,'3 × 4');await W(600);
+      col.hi(1);await c.say('Tens: 20 × 4 = 80.');col.row(1,80,'20 × 4');await W(600);
+      col.clear();await c.say('Add them: 12 + 80 = 92.');col.ans(0,2);await W(300);col.ans(1,9);col.ansSide('12 + 80');
+      eq(c.stage,'23 <span class="x">×</span> 4 = 92');sWin();
+      await c.say('This is the <b>expanded</b> method. Same as the blocks: 80 + 12. Next, the short way.');c.ready();
+    }),
+    W_(async function(c){
+      await c.say('The <b>short method</b>. We still start with the ones. Watch the blocks!');
+      var col=column(c.stage,23,4);
+      var mat=h('div',{class:'mat'});c.stage.appendChild(mat);
+      var bt=h('div',{class:'bin',style:'--bc:var(--ten)'},[h('span',{class:'bl'},['tens'])]),bo=h('div',{class:'bin',style:'--bc:var(--one)'},[h('span',{class:'bl'},['ones'])]);
+      mat.appendChild(bt);mat.appendChild(bo);
+      col.hi(0);await c.say('Ones: 3 × 4 = 12. That is 12 little cubes.');
+      for(var i=0;i<12;i++){bo.appendChild(blk('o'));speakNum(i+1);sPop();await W(220)}
+      await c.say('10 ones make 1 ten! Swap 10 cubes for 1 stick.');
+      var cs=[].slice.call(bo.querySelectorAll('.blk.o')).slice(0,10);cs.forEach(function(x){x.classList.add('hl')});await W(700);
+      cs.forEach(function(x){x.remove()});var tmp=blk('t');bo.appendChild(tmp);sSnap();await W(400);
+      await flyTo(tmp,bt,blk('t'),600);
+      col.ans(0,2);col.carry(1,1);
+      await c.say('2 ones stay: write <b>2</b> in the ones. The new ten moves over: write a small <b>1</b> under the tens.');
+      col.hi(1);await c.say('Tens: 2 × 4 = 8 tens.');
+      for(i=0;i<8;i++){bt.appendChild(blk('t'));sPop();await W(260)}
+      await c.say('8 tens and the 1 we carried make 9 tens. Write <b>9</b>.');col.ans(1,9);col.clear();
+      eq(c.stage,'23 <span class="x">×</span> 4 = 92');sWin();
+      await c.say('9 tens and 2 ones: 92! Same answer as the blocks.');c.ready();
+    })
+  ].concat(pool.map(function(x){return colRound(x[0],x[1])}));
+}
+function colRound(n,b){
+  return D_(async function(c){
+    var P=n*b,d=digits(n),col=column(c.stage,n,b);
+    var q=h('div',{class:'qarea'});c.stage.appendChild(q);
+    guard(c.say('Work out '+n+' × '+b+'. Ones first!'));
+    var carry=0;
+    for(var p=0;p<d.length;p++){
+      col.hi(p);var v=d[p]*b+carry,last=p===d.length-1;
+      var qt='<span style="color:'+PCOL[p]+'">'+PLACE[p]+'</span>: '+d[p]+' × '+b+(carry?' + '+carry+' carried':'')+' = ?';
+      (function(dp,cr){
+        guard(talk(PLACE[p]+'. '+dp+' × '+b+(cr?', then add the '+cr+' you carried.':'.')));
+      })(d[p],carry);
+      await numpadP(q,qt,v,(function(dp,cr){return function(){return cr?dp+' × '+b+' = '+(dp*b)+'. Then add the '+cr+' you carried.':dp+' × '+b+': think '+dp+' groups of '+b+'.'}})(d[p],carry));
+      if(!last){col.ans(p,v%10);var nc=Math.floor(v/10);
+        if(nc){col.carry(p+1,nc);await c.say('Write '+(v%10)+'. Carry the '+nc+' to the '+PLACE[p+1]+'.')}
+        else await c.say('Write '+v+'. Nothing to carry.');
+        carry=nc;}
+      else{col.ans(p,v%10);if(v>=10){await W(300);col.ans(p+1,Math.floor(v/10))}}
+    }
+    col.clear();q.innerHTML='';eq(c.stage,n+' <span class="x">×</span> '+b+' = '+P);sWin();
+    await c.say('Excellent! '+n+' × '+b+' = '+P+'.');c.ready();
+  });
+}
+
+/* ---- 10. Star quiz ---- */
+function quizQ(kind){
+  return D_(async function(c){
+    var a,b,n,P,q=h('div',{class:'qarea'});
+    var helpHost=h('div',{class:'stage',style:'min-height:0;width:100%'});
+    if(kind==='mul'||kind==='div'){a=ri(2,5);b=ri(2,6);P=a*b}
+    if(kind==='big2'){n=twoDigit()+10;b=ri(2,4);P=n*b}
+    if(kind==='big3'){n=100+ri(1,3)*10+ri(1,8);b=ri(2,4);P=n*b}
+    var text,ans;
+    if(kind==='mul'){text=a+' × '+b+' = ?';ans=P}
+    else if(kind==='div'){text=P+' ÷ '+a+' = ?';ans=b}
+    else{text=n+' × '+b+' = ?';ans=P}
+    c.stage.appendChild(h('div',{class:'eq',html:text.replace('?','<span class="bx">?</span>').replace(/[×÷]/,function(s){return '<span class="x">'+s+'</span>'})}));
+    c.stage.appendChild(q);c.stage.appendChild(helpHost);
+    var hb=h('button',{class:'big plain small'},['🖐 Show me with circles']);
+    guard(c.say('Star quiz! '+text));
+    numpad(q,'',ans,function(){hb.remove();fillBox(c,ans);sWin();guard(c.say('Correct! '+text.replace('?',ans)));c.ready()});
+    q.appendChild(hb);
+    hb.onclick=function(){
+      hb.remove();helpHost.innerHTML='';
+      if(kind==='mul'){var K=kidsRow(helpHost,a,false,'smallk');var i=0;(function step(){if(i>=a)return;fillKids([K[i]],b);setNum(K[i],b);i++;setTimeout(step,400)})()}
+      else if(kind==='div'){var K2=kidsRow(helpHost,a,false,'smallk');var t=0,iv=setInterval(function(){if(!document.body.contains(helpHost)||t>=P){clearInterval(iv);if(t>=P)K2.forEach(function(k){setNum(k,b)});return}addMark(K2[t%a]);t++},220)}
+      else{var dg=digits(n),parts=[];for(var p=dg.length-1;p>=0;p--)if(dg[p])parts.push(dg[p]*Math.pow(10,p));
+        var pl=h('div',{class:'partials'});helpHost.appendChild(pl);
+        pl.appendChild(h('div',{class:'pline'},[n+' = '+parts.join(' + ')]));
+        parts.forEach(function(v){pl.appendChild(h('div',{class:'pline'},[v+' × '+b+' = ?']))});
+        pl.appendChild(h('div',{class:'sub'},['Multiply each part, then add them up.']))}
+    };
+  });
+}
+function st10(){return shuffle(['mul','mul','div','div','big2','big2','big3','big3']).map(quizQ)}
+
+/* ---- the station list ---- */
+var STATIONS=[
+  {id:'s1',part:'Part 1 · What do × and ÷ mean?',name:'Equal groups',icon:'👫',color:'#E0559B',goal:'I can tell if groups are equal and say "3 groups of 4".',make:st1},
+  {id:'s2',name:'Groups of = times',icon:'➕',color:'#FF7A3D',goal:'I can add equal groups and write it with ×.',make:st2},
+  {id:'s3',name:'Draw and multiply',icon:'✏️',color:'#7A4CE0',goal:'I can draw circles and lines to find 3 × 4.',make:st3},
+  {id:'s4',name:'Share and divide',icon:'🍬',color:'#1FA563',goal:'I can share fairly, one at a time, to find 12 ÷ 3.',make:st4},
+  {id:'s5',name:'Fact families',icon:'🏠',color:'#2F7BF5',goal:'I can use a times fact to divide.',make:st5},
+  {id:'s6',name:'Arrays',icon:'🟣',color:'#00A3B4',goal:'I can count rows and turn an array around.',make:st6},
+  {id:'s7',part:'Part 2 · Bigger numbers',name:'Tens and ones',icon:'🧱',color:'#2F7BF5',goal:'I can split a 2-digit number to multiply: 23 × 4.',make:st7},
+  {id:'s8',name:'Hundreds too',icon:'🟩',color:'#1FA563',goal:'I can multiply a 3-digit number: 124 × 3.',make:st8},
+  {id:'s9',name:'The written method',icon:'📝',color:'#D81B60',goal:'I can multiply in columns and carry.',make:st9},
+  {id:'s10',name:'Star quiz',icon:'⭐',color:'#E8A600',goal:'I can do it all on my own!',make:st10}
+];
+
+/* =====================================================================
+   SCREENS
+   ===================================================================== */
+function home(){
+  gen++;stopSpeech();CUR=null;app.innerHTML='';topBar(false);
+  var hero=h('section',{class:'hero'});
+  hero.appendChild(mascot('huge'));
+  hero.appendChild(h('div',null,[
+    h('div',{class:'tag'},['Grade 3 · Multiplication and division from the start · by Teacher Dima Abuhaifa']),
+    h('h1',null,['Candy Sharing Circles']),
+    h('p',{class:'sub',style:'font-size:18px;margin-top:6px'},['Draw kids as circles and share candy as lines. Learn what × and ÷ mean, then multiply 2- and 3-digit numbers. Go in order: one station at a time.'])]));
+  hero.appendChild(schoolLogo());
+  app.appendChild(hero);
+  var grid=null;
+  STATIONS.forEach(function(S,i){
+    if(S.part){app.appendChild(h('div',{class:'part'},[S.part]));grid=h('div',{class:'stations'});app.appendChild(grid)}
+    var b=h('button',{class:'st',style:'--c:'+S.color,onclick:function(){runStation(i)}});
+    b.innerHTML='<div class="top"><span class="n">'+(i+1)+'</span><h2></h2><span class="ic">'+S.icon+'</span></div><div class="goal"></div><div class="stars">'+starStr(SAVE.stars[S.id]||0)+'</div>';
+    b.querySelector('h2').textContent=S.name;b.querySelector('.goal').textContent=S.goal;
+    grid.appendChild(b);
+  });
+  app.appendChild(h('div',{class:'part'},['Teacher\'s board']));
+  var g2=h('div',{class:'stations'});app.appendChild(g2);
+  var fb=h('button',{class:'st free',onclick:freePlay});
+  fb.innerHTML='<div class="top"><span class="n">✎</span><h2>Free play</h2><span class="ic">🎨</span></div><div class="goal">Pick any numbers and watch the circles multiply or share. Great for the board.</div>';
+  g2.appendChild(fb);
+}
+
+function runStation(idx,startAt){
+  var S=STATIONS[idx],steps=S.make(),i=startAt||0;
+  CUR={id:S.id,mistakes:0};
+  function show(){
+    gen++;stopSpeech();app.innerHTML='';topBar(true);window.scrollTo(0,0);
+    var hd=h('div',{class:'shead',style:'--c:'+S.color});
+    hd.appendChild(h('span',{class:'n'},[String(idx+1)]));
+    hd.appendChild(h('div',null,[h('h2',null,[S.icon+' '+S.name]),h('div',{class:'sub'},[S.goal])]));
+    var pd=h('div',{class:'pdots','aria-label':'step '+(i+1)+' of '+steps.length});
+    steps.forEach(function(_,k){pd.appendChild(h('b',{class:k<i?'done':k===i?'now':''}))});
+    hd.appendChild(pd);hd.appendChild(schoolLogo());app.appendChild(hd);
+    var card=h('section',{class:'card',style:'--c:'+S.color});app.appendChild(card);
+    var st=steps[i];
+    card.appendChild(h('span',{class:'kindtag'},[st.kind==='watch'?'👀 Watch and listen':'🖐 Your turn']));
+    var gd=h('div',{class:'guide'});gd.appendChild(mascot());
+    var bub=h('div',{class:'say'});var spk=h('button',{class:'spk','aria-label':'Say it again'},['🔊']);
+    var txt=h('span');bub.appendChild(spk);bub.appendChild(txt);gd.appendChild(bub);card.appendChild(gd);
+    var last='';spk.onclick=function(){guard(talk(last))};
+    var stage=h('div',{class:'stage'});card.appendChild(stage);
+    var nr=h('div',{class:'next-row'});card.appendChild(nr);
+    var left=h('div',{class:'row'});nr.appendChild(left);
+    if(i>0)left.appendChild(h('button',{class:'big plain small',onclick:function(){i--;show()}},['← Back']));
+    if(st.kind==='watch')left.appendChild(h('button',{class:'big plain small',onclick:show},['🔁 Watch again']));
+    else left.appendChild(h('button',{class:'big plain small',onclick:show},['🔁 New try']));
+    var nx=h('button',{class:'big go',disabled:'disabled'},[i===steps.length-1?'Finish ⭐':'Next ▶']);
+    if(st.kind==='watch'){var sk=h('button',{class:'big plain small',onclick:function(){i++;i<steps.length?show():finish()}},['Skip ⏭']);left.appendChild(sk)}
+    nr.appendChild(nx);
+    nx.onclick=function(){i++;if(i<steps.length)show();else finish()};
+    var ctx={stage:stage,
+      say:function(t){last=t;txt.innerHTML=t;return talk(t)},
+      ready:function(){nx.disabled=false;nx.classList.add('pulse')}};
+    guard(Promise.resolve().then(function(){return st.run(ctx)}));
+  }
+  function finish(){
+    gen++;stopSpeech();app.innerHTML='';topBar(true);
+    var m=CUR.mistakes,stars=m<=2?3:m<=6?2:1;
+    if(stars>(SAVE.stars[S.id]||0)){SAVE.stars[S.id]=stars;persist()}
+    var card=h('section',{class:'card finish'});app.appendChild(card);
+    card.appendChild(mascot('huge'));
+    card.appendChild(h('h2',{style:'font-size:40px'},[S.name+' done!']));
+    card.appendChild(h('div',{class:'bigstars',html:starStr(stars)}));
+    card.appendChild(h('p',{class:'sub',style:'font-size:20px'},[stars===3?'Amazing work!':stars===2?'Great work! Try again for 3 stars.':'Good try! Play again to get more stars.']));
+    var r=h('div',{class:'row',style:'justify-content:center'});card.appendChild(r);
+    r.appendChild(h('button',{class:'big plain',onclick:function(){runStation(idx)}},['🔁 Play again']));
+    if(idx<STATIONS.length-1)r.appendChild(h('button',{class:'big go',onclick:function(){runStation(idx+1)}},['Next station ▶']));
+    else r.appendChild(h('button',{class:'big go',onclick:home},['All stations']));
+    sWin();confetti();guard(talk(S.name+' done! You got '+stars+' star'+(stars>1?'s':'')+'!'));
+  }
+  show();
+}
+
+function freePlay(){
+  gen++;stopSpeech();CUR=null;app.innerHTML='';topBar(true);
+  var a=3,b=4,mode='×';
+  var card=h('section',{class:'card',style:'--c:var(--pen)'});app.appendChild(card);
+  card.appendChild(h('h2',{style:'font-size:32px;margin-bottom:8px'},['🎨 Free play']));
+  var gd=h('div',{class:'guide'});gd.appendChild(mascot());var bub=h('div',{class:'say'},['Pick the numbers, then press Watch.']);gd.appendChild(bub);card.appendChild(gd);
+  var ctr=h('div',{class:'ctrls'});card.appendChild(ctr);
+  var seg=h('div',{class:'seg'});['×','÷'].forEach(function(s){var bt=h('button',{class:s===mode?'on':''},[s==='×'?'× Multiply':'÷ Share']);bt.onclick=function(){mode=s;[].forEach.call(seg.children,function(x){x.classList.remove('on')});bt.classList.add('on');label()};seg.appendChild(bt)});
+  ctr.appendChild(seg);
+  function stepper(get,set,min,max,lbl){var w=h('div',{class:'stepper'}),v=h('b',null,[String(get())]),l=h('span',null,[lbl()]);
+    w.appendChild(l);w.appendChild(h('button',{'aria-label':'less',onclick:function(){set(Math.max(min,get()-1));v.textContent=get();label()}},['−']));w.appendChild(v);
+    w.appendChild(h('button',{'aria-label':'more',onclick:function(){set(Math.min(max,get()+1));v.textContent=get();label()}},['+']));w._l=l;return w}
+  var sa=stepper(function(){return a},function(x){a=x},1,8,function(){return 'Kids'}),sb=stepper(function(){return b},function(x){b=x},1,10,function(){return 'Each'});
+  ctr.appendChild(sa);ctr.appendChild(sb);
+  var show=h('div',{class:'eq'});card.appendChild(show);
+  function label(){sb._l.textContent=mode==='×'?'Each kid gets':'Each kid gets';
+    show.innerHTML=mode==='×'?a+' <span class="x">×</span> '+b+' = <span class="bx">?</span>':(a*b)+' <span class="x">÷</span> '+a+' = <span class="bx">?</span>'}
+  label();
+  var go=h('button',{class:'big go'},['▶ Watch']);ctr.appendChild(go);
+  var stage=h('div',{class:'stage',style:'margin-top:10px'});card.appendChild(stage);
+  go.onclick=function(){
+    gen++;stopSpeech();stage.innerHTML='';
+    var c={stage:stage,say:function(t){bub.innerHTML=t;return talk(t)},ready:function(){}};
+    guard(mode==='×'?demoMultiply(c,a,b):demoShare(c,a*b,a));
+  };
+}
+
+home();
+})();
+</script>
+</body></html>
