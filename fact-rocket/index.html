@@ -84,7 +84,7 @@ h1,h2,p{margin:0}h1,h2{font-family:var(--display);font-weight:800;line-height:1.
 .cap .bx{-webkit-text-stroke:0;color:var(--ink);background:#fff}.cap .bx.full{color:var(--ans);background:var(--good-soft)}
 .opts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:72px;grid-column:1/-1}
 @media(min-width:800px){.under{grid-template-columns:auto 1fr auto}.opts{grid-column:auto}.opts:empty{display:none}}
-@media(min-width:800px) and (max-height:820px){.logo{width:56px}.tabs{margin:6px 0}.tabs button{min-height:44px}.dots{margin:4px 0}.under{margin-top:16px}.pic{height:34vh}.eq{font-size:46px}.pad button{min-height:50px}.ask{padding:6px}.lane{min-height:360px}}
+@media(min-width:800px) and (max-height:820px){.logo{width:56px}.tabs{margin:6px 0}.tabs button{min-height:44px}.dots{margin:4px 0}.under{margin-top:16px}.pic{height:34vh}.eq{font-size:46px}.pad button{min-height:50px}.ask{padding:6px}.lane{min-height:360px}.ask .lm{font-size:38px}.ask{gap:8px}}
 .opt{min-width:96px;min-height:68px;padding:0 16px;border-radius:20px;background:#fff;border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);font:800 34px var(--display)}
 .opt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.opt.wrong{background:var(--bad-soft);color:var(--bad);animation:shake .4s}
 .dots{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:10px 0 2px}
@@ -104,6 +104,23 @@ h1,h2,p{margin:0}h1,h2{font-family:var(--display);font-weight:800;line-height:1.
 .pad button{min-height:62px;border-radius:18px;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:800 31px var(--display)}
 .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .pad .ok{background:var(--good);color:#fff}.pad .del{background:#FFE3D3}.pad svg{width:32px;height:32px;vertical-align:middle}
+/* long multiplication */
+.lm{display:grid;grid-template-columns:repeat(var(--n),clamp(62px,15vw,92px));justify-content:center;text-align:center;font:800 clamp(40px,8.6vw,56px)/1.15 var(--display)}
+.lm>div{padding:1px 3px;border-inline:2px solid var(--line)}.lm .p0{background:#FFF6D6}.lm .p1{background:#E3F6EA}.lm .p2{background:#E6EFFD}.lm .p3{background:#F1E7FC}
+.lm .h{font-size:clamp(11px,2.8vw,16px);line-height:1.7;border-radius:12px 12px 0 0}.lm .a{color:var(--a)}.lm .b{color:var(--b)}.lm .dim{color:#A8C5EE}
+.lm .rule{grid-column:1/-1;height:6px;border:0;padding:0;border-radius:6px;background:var(--ink)}.lm .r{padding:6px 3px;border-radius:0 0 12px 12px}
+.lm i{display:grid;place-items:center;font-style:normal;margin:auto;width:.98em;height:1.12em;border:3px dashed #7F92B8;border-radius:12px;background:#fff;color:var(--ans)}
+.lm .c{min-height:40px;display:grid;place-items:center}.lm .c i{font-size:23px;width:36px;height:36px;border-radius:50%;color:var(--ink)}.lm .c i.ok{background:var(--sun)}
+.lm i.now{border-color:var(--b);border-style:solid;box-shadow:0 0 0 4px #FFD3BC}.lm i.ok{border-style:solid;border-color:var(--ink)}.lm i.no{background:var(--bad-soft);color:var(--bad);animation:shake .4s}
+.pad.one{grid-template-columns:repeat(5,minmax(48px,84px))}.pad.one .del,.pad.one .ok{display:none}
+/* remember: one tile for each table, one dot for each fact */
+.tb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:16px 0}
+.tb button{background:#fff;border:4px solid var(--ink);border-radius:22px;padding:10px;box-shadow:0 6px 0 var(--ink);display:grid;justify-items:center;gap:6px}
+.tb button.next{background:#FFF3C4}.tb b{font:800 40px/1 var(--display);color:var(--good)}
+.pips{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;width:100%;max-width:170px}.pips i{aspect-ratio:1;border-radius:50%;border:2px solid var(--ink);background:#fff}.pips .m1{background:#9CDDB6}.pips .m2{background:var(--sun)}
+.key{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}.key span{display:inline-flex;gap:6px;align-items:center}.key i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:#fff}.key .m1{background:#9CDDB6}.key .m2{background:var(--sun)}
+.lv.mem{grid-column:1/-1;background:var(--sun)}
+.learned{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.learned span{border:3px solid var(--ink);border-radius:14px;background:var(--good-soft);padding:2px 14px;font:800 24px/1.4 var(--display)}
 .tools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .cheer{min-height:44px;font-size:32px}
 .end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;background:#fff;border:4px solid var(--ink);border-radius:30px;padding:22px 16px;margin-top:16px;position:relative;overflow:hidden}
@@ -140,7 +157,7 @@ var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matche
 /* ===== saved on this device only ===== */
 var KEY='factRocket.v1',S={};
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-S.stars=S.stars||{};S.best=S.best||{};S.tricky=S.tricky||{};S.skill=S.skill||'bond';
+S.stars=S.stars||{};S.best=S.best||{};S.tricky=S.tricky||{};S.mem=S.mem||{};S.skill=S.skill||'bond';
 var urlG=/[?&]g=([23])/.exec(location.search);S.g=urlG?+urlG[1]:(S.g||2);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -184,7 +201,11 @@ function big(op,al,ah,bl,bh,max){return function(){return many(function(){var a=
 function small(op){return function(){return many(function(){var a=rnd(13,op==='+'?89:98),b=rnd(3,9);if(op==='+'?(a%10+b<=10||a+b>99):(a%10>=b||a%10===0))return null;return Q(op,a,b,'line',{unit:10})})}}
 function round10(op){return function(){var o=[];[10,100].forEach(function(u){for(var n=2;n<=9;n++)for(var k=2;k<=9;k++){if(n*k*u>999)continue;
   if(op==='x'){if(k*u<1000)o.push(Q('x',k*u,n,'share'))}else o.push(Q('/',n*k*u,n,'share'))}});return o}}
-function bigX(lo,hi){return function(){return many(function(){var a=rnd(lo,hi),n=rnd(2,9);return a%10?Q('x',a,n,'share'):null})}}
+/* long multiplication: every digit is multiplied, ones first. isLong also catches facts saved before this method was added */
+function isLong(q){return q.op==='x'&&q.a>10&&q.a%10!==0}
+function longSteps(q){var c=0,D=digitsOf(q.a);return D.map(function(d,k){var s={k:k,d:d,c:c,p:q.b*d,t:q.b*d+c,top:k===D.length-1};c=s.top?0:Math.floor(s.t/10);s.up=c;return s})}
+function carries(q){return longSteps(q).filter(function(s){return s.up}).length}
+function bigX(lo,hi,easy){return function(){return many(function(){var a=rnd(lo,hi),n=rnd(2,easy?4:9),q=Q('x',a,n,'long');if(a%10===0||a%10===1&&!easy)return null;return easy?(q.ans<100&&!carries(q)?q:null):carries(q)?q:null})}}
 function bigD(qlo,qhi,lo,hi){return function(){return many(function(){var n=rnd(2,9),k=rnd(qlo,qhi),t=n*k;return t<lo||t>hi||k%10===0?null:Q('/',t,n,'share')})}}
 
 /* ===== the levels =====  t: name on the card   eg: the first example shown in Watch   get: the facts to practise   race: used in the 1-minute race */
@@ -225,12 +246,13 @@ L.x2=T([2],4);L.x10=T([10],3);L.x5=T([5],3);L.x34=T([4,3],3,'× 3, 4');L.x69=T([
 L.d2=D([2],4);L.d10=D([10],3);L.d5=D([5],3);L.d34=D([3,4],4);L.d69=D([6,9],3);L.d78=D([7,8],3);
 L.x2510=T([2,5,10],4);L.x346=T([4,3,6],3,'× 3, 4, 6');L.x789=T([7,8,9],3);
 L.d2510=D([2,5,10],4);L.d346=D([3,4,6],4);L.d789=D([7,8,9],3);
-L.xr={t:'30 × 4',eg:Q('x',30,4,'share'),get:round10('x')};L.x21={t:'23 × 4',eg:Q('x',23,4,'share'),get:bigX(12,98)};L.x31={t:'124 × 3',eg:Q('x',124,3,'share'),get:bigX(112,989)};
+L.xr={t:'30 × 4',eg:Q('x',30,4,'share'),get:round10('x')};
+L.x20={t:'23 × 3',eg:Q('x',23,3,'long'),get:bigX(11,44,true),n:6};L.x21={t:'23 × 4',eg:Q('x',23,4,'long'),get:bigX(12,98),n:6};L.x31={t:'124 × 3',eg:Q('x',124,3,'long'),get:bigX(112,989),n:5};
 L.dr={t:'120 ÷ 4',eg:Q('/',120,4,'share'),get:round10('/')};L.d21={t:'52 ÷ 4',eg:Q('/',52,4,'share'),get:bigD(11,49,22,99)};L.d31={t:'156 ÷ 4',eg:Q('/',156,4,'share'),get:bigD(12,333,102,999)};
 for(var id in L)L[id].id=id;
 var GRADE={
  2:{bond:['b10','b20','b100t','b100f','b100'],'+':['a10','a20','at','aj','a21','a22','a32','a33'],'-':['s10','s20','st','sj','s21','s22','s32','s33'],x:['x2','x10','x5','x34','x69','x78'],'/':['d2','d10','d5','d34','d69','d78']},
- 3:{bond:['b10','b100t','b100','b1000h','b1000'],'+':['a20','at','ah','a22','a32','a33','a44'],'-':['s20','st','sh','s22','s32','s33','s44'],x:['x2510','x346','x789','xr','x21','x31'],'/':['d2510','d346','d789','dr','d21','d31']}
+ 3:{bond:['b10','b100t','b100','b1000h','b1000'],'+':['a20','at','ah','a22','a32','a33','a44'],'-':['s20','st','sh','s22','s32','s33','s44'],x:['x2510','x346','x789','xr','x20','x21','x31'],'/':['d2510','d346','d789','dr','d21','d31']}
 };
 function starsOf(g,id){return S.stars[g+id]||0}
 function skill(id){return SKILLS.filter(function(s){return s.id===id})[0]}
@@ -425,7 +447,52 @@ function picShare(st,q){
   }
   return steps;
 }
-function picture(st,q){st.innerHTML='';view(st,0,0,W,H);return {frame:picFrame,square:picSquare,line:picLine,blocks:picBlocks,kids:picKids,share:picShare}[q.see](st,q).concat([{fin:1}])}
+
+/* 7. long multiplication: the written method on the left, what each digit really means on the right */
+function many1(n,k){return n+' '+(n===1?PLACE[k].slice(0,-1):PLACE[k])}
+function picLong(st,q){
+  var L0=longSteps(q),n=q.b,steps=[],size=Math.max(L0.length,digitsOf(q.ans).length),cw=size>3?70:84,right=296,top,bars=[],old=null,panel=put(st,'g');
+  function X(k){return right-cw*(k+.5)}
+  range(size).forEach(function(k){bars[k]=put(st,'rect',{x:right-cw*(k+1)+2,y:4,width:cw-4,height:330,rx:14,fill:['#FFF6D6','#E3F6EA','#E6EFFD','#F1E7FC'][k],stroke:INK,'stroke-width':2.5});put(st,'text',{x:X(k),y:28,'text-anchor':'middle','font-size':size>3?14:size>2?16.5:18},PLACE[k])});
+  function big(k,y,t,c,s){var e=put(st,'text',{x:X(k),y:y,'text-anchor':'middle','font-size':s||62},t);e.style.fill=c;return e}
+  var dig=L0.map(function(s){return big(s.k,138,s.d,BLUE)}),mul=big(0,208,n,ORANGE);big(1,206,'×',INK,46);
+  put(st,'line',{x1:right-cw*size+6,x2:right-6,y1:226,y2:226,stroke:INK,'stroke-width':7,'stroke-linecap':'round'});
+  var link=put(st,'path',{fill:'none',stroke:ORANGE,'stroke-width':6,'stroke-linecap':'round',opacity:0,d:'M0 0'});
+  function write(k,d){big(k,304,d,'#12894D');note(7)}
+  function dots(count,k,cx,cy,w){var per=k===1?Math.min(count,5):Math.min(count,k===0&&count>10?6:3),z=k===1?1.25:1.5,pw=(k===1?20:42)*(count>6&&k!==1?.8:1),ph=k===1?58:42;range(count).forEach(function(i){var b=block(panel,k,TINT[k],z*(count>6&&k!==1?.8:1)),row=Math.floor(i/per),rows=Math.ceil(count/per),inR=row===rows-1?count-per*(rows-1):per;at(b,cx+(i%per-(inR-1)/2)*pw,cy+(row-(rows-1)/2)*ph)})}
+  /* light up one digit and show it as n circles */
+  function focus(s){return async function(){bars.forEach(function(b,i){b.setAttribute('stroke',i===s.k?ORANGE:INK);b.setAttribute('stroke-width',i===s.k?6:2.5)});dig.forEach(function(e,i){e.style.opacity=i===s.k?1:.3});
+      link.setAttribute('opacity',s.k?1:0);if(s.k)link.setAttribute('d','M'+(X(0)-22)+' 180L'+(X(s.k)+16)+' 146');
+      panel.innerHTML='';var cols=n<4?n:n<5?2:3,rows=Math.ceil(n/cols),R=Math.min(306/cols/2-5,(320/rows-28)/2,72),dg=[0,0,0];dg[s.k]=s.d;
+      for(var i=0;i<n;i++){var row=Math.floor(i/cols),inR=row===rows-1?n-cols*(rows-1):cols,cx=470+(i%cols-(inR-1)/2)*(2*R+8),cy=170+(row-(rows-1)/2)*(2*R+28)+9,g=put(panel,'g');at(g,cx,cy);
+        put(g,'circle',{r:R,fill:'#FFF6D6',stroke:INK,'stroke-width':4});var f=put(g,'g');f.setAttribute('transform','translate(0,'+(-R-3)+')');f.innerHTML='<circle r="13" fill="'+['#F7C59F','#D99A6C','#FFD9B8','#B87445'][i%4]+'" stroke="#1B2547" stroke-width="3"/><circle cx="-4" cy="1" r="2"/><circle cx="4" cy="1" r="2"/><path d="M-4 5Q0 9 4 5" fill="none" stroke="#1B2547" stroke-width="2"/>';
+        if(s.d){var sp=inside({x:cx,y:cy,r:R},dg);sp[s.k].forEach(function(p){at(block(panel,s.k,TINT[s.k],MINI[s.k]*sp.s),p[0],p[1])})}note(i);await wait(110)}await wait(200)}}
+  function done(s){ /* write the digit; ten of these become one of the next place */
+    return async function(){var tens=Math.floor(s.t/10),ones=s.t%10;
+      if(s.up){panel.innerHTML='';dots(tens,s.k+1,400,150);dots(ones,s.k,550,150);label(panel,400,275,many1(tens,s.k+1),25,'y');label(panel,550,275,many1(ones,s.k),25);tone([700,900],.08);await wait(500);
+        write(s.k,ones);await wait(350);var g=put(st,'g');at(g,400,250);put(g,'circle',{r:19,fill:SUN,stroke:INK,'stroke-width':3.5});put(g,'text',{y:10,'text-anchor':'middle','font-size':28},tens);g.getBoundingClientRect();at(g,X(s.k+1),62,700);old=g;await wait(750)}
+      else{write(s.k,ones);if(tens){await wait(250);write(s.k+1,tens)}await wait(300)}}}
+  steps.push({cap:'<b>'+q.a+'</b> × <b>'+n+'</b>'});
+  L0.forEach(function(s){var nm=PLACE[s.k],end=done(s),plainQ=!s.c,last=function(){return s.up?null:end};
+    steps.push({ask:{q:s.k?n+' × '+many1(s.d,s.k)+' = □ '+nm:n+' × '+s.d+' = □',ans:s.p},pre:focus(s),note:s.k?n+' × '+s.d*Math.pow(10,s.k)+' = '+s.p*Math.pow(10,s.k):n+' × '+s.d+' = '+s.p,run:plainQ?last():null});
+    if(s.c)steps.push({ask:{q:s.p+' + '+s.c+' = □',ans:s.t},pre:async function(){if(old&&!calm&&old.lastChild.animate)old.firstChild.animate([{r:'19px'},{r:'27px'},{r:'19px'}],{duration:500,iterations:2})},run:last()});
+    if(s.up)steps.push({ask:{q:many1(s.t,s.k)+' = '+many1(s.up,s.k+1)+' + □ '+nm,ans:s.t%10},run:end});
+  });
+  steps.push({cap:'All done!',pre:async function(){dig.forEach(function(e){e.style.opacity=1});link.setAttribute('opacity',0)}});
+  return steps;
+}
+
+/* 8. a memory hook: use a fact you know to reach a new one. 6 x 7 is 5 kids (35) and 1 more kid (7). 9 x 7 is 10 kids take away 1. */
+var HOOK={2:[1,1],3:[2,1],4:[2,2],5:[5],6:[5,1],7:[5,2],8:[4,4],9:[10],10:[10]};
+function picHook(st,q){
+  var n=q.a,k=q.b,parts=HOOK[n],shown=n===9?10:n,K=kids(st,shown,H-18,96),len=K[0].r*.5,kx=K[0].r+30,made=[],steps=[],from=0;view(st,K[0].x-kx,0,2*(W/2-K[0].x+kx),K[shown-1].y+K[0].r+20);
+  function group(a,b,c){return async function(){for(var i=a;i<b;i++){var g=K[i];g.g.style.opacity=1;g.g.firstChild.setAttribute('fill',c?'#FFE1CF':'#DCEBFF');made[i]=range(k).map(function(j){var p=candySpot(g,j,k),e=candy(st,len,c?ORANGE:BLUE);at(e,p[0],p[1]);return e});note(i);if(parts.length===1&&n===5)label(st,g.x+g.r*.6,g.y+g.r*.95,(i+1)*k,26,'y');await wait(b-a>5?90:150)}await wait(250)}}
+  parts.forEach(function(p,i){var a=from;from+=p;steps.push({cap:p+' × '+k+' = <b>'+p*k+'</b>',run:group(a,a+p,i)})});
+  if(n===9)steps.push({cap:10*k+' − '+k+' = <b>'+9*k+'</b>',run:async function(){var g=K[9];g.g.firstChild.setAttribute('fill','#FFE1E1');made[9].forEach(function(e){e.setAttribute('stroke','#D93A40')});await wait(400);g.g.style.transition='opacity .5s';g.g.style.opacity=.2;made[9].forEach(function(e){fade(e,500)});note(2);await wait(500)}});
+  else if(parts.length>1)steps.push({cap:parts[0]*k+' + '+parts[1]*k+' = <b>'+n*k+'</b>'});
+  return steps;
+}
+function picture(st,q){st.innerHTML='';view(st,0,0,W,H);return {frame:picFrame,square:picSquare,line:picLine,blocks:picBlocks,kids:picKids,share:picShare,long:picLong,hook:picHook}[isLong(q)?'long':q.see](st,q).concat([{fin:1}])}
 
 /* ===== drawings used around the game ===== */
 var IC={home:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',on:'<path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',off:'<path d="M3 9v6h4l6 5V4L7 9z"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
@@ -456,11 +523,12 @@ function home(){
   var lv=el('div',{'class':'levels'}),btn={};
   SKILLS.forEach(function(s){var l=GRADE[g][s.id],got=l.reduce(function(t,i){return t+starsOf(g,i)},0);
     var b=btn[s.id]=el('button',{'class':'rk',style:'--c:'+s.c+';--ct:'+(s.ct||'#fff')+';--up:'+Math.round(14+got/(l.length*3)*110),on:function(){S.skill=s.id;save();note(4);show()}},'<span class="ship">'+ship(s.c,s.sym,s.ct)+'</span><span class="nm">'+s.nm+'</span>');row.append(b)});
-  function show(){lv.innerHTML='';SKILLS.forEach(function(s){btn[s.id].classList.toggle('on',s.id===S.skill);btn[s.id].setAttribute('aria-pressed',s.id===S.skill)});
+  function show(){lv.innerHTML='';if(S.skill==='x')lv.append(memCard());SKILLS.forEach(function(s){btn[s.id].classList.toggle('on',s.id===S.skill);btn[s.id].setAttribute('aria-pressed',s.id===S.skill)});
     var s=skill(S.skill),nx=nextLevel(g,s.id);GRADE[g][s.id].forEach(function(id,i){lv.append(el('button',{'class':'lv'+(id===nx?' next':''),style:'--c:'+s.c+';--ct:'+(s.ct||'#fff'),on:function(){level(id,starsOf(g,id)?'fly':'watch')}},'<span class="n">'+(i+1)+'</span><b>'+L[id].t+'</b>'+stars(starsOf(g,id))))})}
   show();
   var more=el('div',{'class':'more'}),tr=S.tricky[g]||[];
   more.append(el('button',{'class':'btn sun',on:raceMenu},ic('bolt')+'1-minute race'));
+  if(dueFacts().length)more.append(el('button',{'class':'btn go',on:function(){memGo(null)}},'Today × ('+dueFacts().length+')'));
   if(tr.length)more.append(el('button',{'class':'btn',on:function(){level(null,'fly',shuffle(tr).slice(0,10))}},ic('again')+'Fix my facts ('+tr.length+')'));
   app.append(top,sc,lv,more);
 }
@@ -537,9 +605,28 @@ function numpad(max,change,ok){var v='',p=el('div',{'class':'pad'});
 function trickyAdd(q){var t=S.tricky[S.g]=S.tricky[S.g]||[];var o=t.filter(function(x){return qkey(x)===qkey(q)})[0];if(o)o.n=2;else{o=JSON.parse(JSON.stringify(q));o.n=2;t.push(o);if(t.length>40)t.shift()}save()}
 function trickyOk(q){var t=S.tricky[S.g]||[],o=t.filter(function(x){return qkey(x)===qkey(q)})[0];if(o&&--o.n<=0)t.splice(t.indexOf(o),1);save()}
 
+/* long multiplication written by the child: one box at a time, ones first, with a small box for the number to carry */
+function longPad(q,ask,cheer,miss,finish){
+  var S0=longSteps(q),n=q.b,size=Math.max(S0.length,digitsOf(q.ans).length),cells=[],at0=0,tries=0,busy=false;
+  S0.forEach(function(s){cells.push({s:s,k:s.k,v:s.t%10,row:'d'});if(s.up)cells.push({s:s,k:s.k+1,v:s.up,row:'c'});else if(s.t>9)cells.push({s:s,k:s.k+1,v:Math.floor(s.t/10),row:'d'})});
+  var g=el('div',{'class':'lm',style:'--n:'+size}),box={},ks=range(size).reverse(),D=digitsOf(q.a),dg=[];
+  function cell(k,html,c){var e=el('div',{'class':(c||'')+' p'+k},html);g.append(e);return e}
+  ks.forEach(function(k){cell(k,PLACE[k],'h')});
+  ks.forEach(function(k){box['c'+k]=cell(k,cells.some(function(c){return c.row==='c'&&c.k===k})?'<i></i>':'','c')});
+  ks.forEach(function(k){dg[k]=cell(k,k<D.length?D[k]:'','a')});ks.forEach(function(k){cell(k,k?k===1?'×':'':n,k?'':'b')});g.append(el('div',{'class':'rule'}));
+  ks.forEach(function(k){box['d'+k]=cell(k,cells.some(function(c){return c.row==='d'&&c.k===k})?'<i></i>':'','r')});
+  ask.innerHTML='';ask.append(g,cheer);
+  function sum(s){return n+' × '+s.d+(s.c?' + '+s.c:'')}
+  function draw(){var c=cells[at0],s=c.s;tries=0;ks.forEach(function(k){dg[k].classList.toggle('dim',k!==s.k);['c','d'].forEach(function(r){var i=box[r+k].firstChild;if(i)i.classList.toggle('now',r===c.row&&k===c.k)})});
+    cheer.innerHTML='<span class="w">'+(c.row==='c'?'Carry':c.k!==s.k?sum(s)+' = '+s.t:'<b>'+sum(s)+'</b>')+'</span>';if(c.row==='d'&&c.k===s.k)talk(sum(s))}
+  var pad=numpad(1,function(v){if(v===''||busy)return;var c=cells[at0],i=box[c.row+c.k].firstChild;i.textContent=v;
+    if(+v===c.v){i.className='ok';tone([660,880],.07);at0++;pad.clear();if(at0<cells.length)draw();else{busy=true;ks.forEach(function(k){dg[k].classList.remove('dim')});finish()}}
+    else{busy=true;bad();miss();i.classList.add('no');tries++;setTimeout(function(){i.classList.remove('no');i.textContent='';busy=false;pad.clear();cheer.innerHTML='<span class="w">'+(tries>1?sum(c.s)+' = <b>'+c.s.t+'</b>':c.row==='c'?'Carry':'<b>'+sum(c.s)+'</b>')+'</span>'},650)}},function(){});
+  pad.classList.add('one');setTimeout(function(){if(g.isConnected)draw()},0);return pad}
+
 /* Fly: ten questions from memory */
 function fly(id,mode,s,given){
-  var list=(given||pick(id,10)).map(function(q){return {q:q}});
+  var list=(given||(L[id].n?pick(id,L[id].n).sort(function(a,b){return carries(a)-carries(b)||a.b-b.b}):pick(id,10))).map(function(q){return {q:q}});
   var i=0,first=list.length,dots=el('div',{'class':'dots'}),wrap=el('div',{'class':'fly',style:'--p:0'}),lane=el('div',{'class':'lane'},'<div class="stars0"></div>'+MOON+'<div class="ship">'+ship(s.c,s.sym,s.ct)+'</div>'),main=el('div');
   wrap.append(lane,main);app.append(dots,wrap);
   function drawDots(){dots.innerHTML='';list.forEach(function(x,k){dots.append(el('button',{'class':(k===i?'now ':'')+(x.ok?'ok':''),'aria-label':'Question '+(k+1),on:function(){show(k)}},x.ok?ic('tick'):k+1))});wrap.style.setProperty('--p',list.filter(function(x){return x.ok}).length/list.length)}
@@ -547,13 +634,14 @@ function fly(id,mode,s,given){
   function show(k){i=k;var me=++turn,x=list[k],q=x.q,t0=Date.now(),lock=false;hush();drawDots();main.innerHTML='';keyFn=null;wrap.classList.remove('boost');
     var b=el('div',{'class':'board'}),ask=el('div',{'class':'ask'}),eq=el('div',{'class':'eq'},eqHTML(q,x.ok?q.ans:null,x.ok?'full':'')),cheer=el('div',{'class':'cap cheer','aria-live':'polite'});ask.append(eq,cheer);b.append(ask);main.append(b);
     if(x.ok){var r=el('div',{'class':'tools'});r.append(el('button',{'class':'btn go',on:next},'Next'+ic('play')));main.append(r);return}
-    var pad=numpad(String(q.ans).length+1,function(v){if(!lock)eq.innerHTML=eqHTML(q,v)},function(v){if(lock)return;
-      if(v===q.ans){lock=true;x.ok=1;var quick=!x.bad&&Date.now()-t0<5000;if(!x.bad)trickyOk(q);good();eq.innerHTML=eqHTML(q,v,'full');cheer.innerHTML='<span class="w">'+(quick?'<b>Super fast!</b>':['Yes!','Good!','Great!','Well done!'][rnd(0,3)])+'</span>';drawDots();wrap.classList.add('boost');talk(plain(q,q.ans)).then(function(){if(me===turn)next()})}
+    var pad=isLong(q)?longPad(q,ask,cheer,miss,function(){right(false)}):numpad(String(q.ans).length+1,function(v){if(!lock)eq.innerHTML=eqHTML(q,v)},function(v){if(lock)return;
+      if(v===q.ans){eq.innerHTML=eqHTML(q,v,'full');right(!x.bad&&Date.now()-t0<5000)}
       else{lock=true;miss();eq.innerHTML=eqHTML(q,v,'no');cheer.innerHTML='<span class="w">Look!</span>';bad();setTimeout(function(){if(me===turn)help()},1000)}});
+    function right(quick){lock=true;x.ok=1;if(!x.bad)trickyOk(q);good();cheer.innerHTML='<span class="w">'+(quick?'<b>Super fast!</b>':['Yes!','Good!','Great!','Well done!'][rnd(0,3)])+'</span>';drawDots();wrap.classList.add('boost');talk(plain(q,q.ans)).then(function(){if(me===turn)next()})}
     function miss(){if(!x.bad){x.bad=1;trickyAdd(q);if(list.length<first+4&&!x.copy)list.push({q:q,copy:1})}drawDots()}
     function help(){me=++turn;keyFn=null;hush();main.innerHTML='';var ui=board();main.append(ui.root);play(ui,q,'watch',me).then(function(fin){if(!fin)return;x.seen=1;ui.opts.innerHTML='';ui.opts.append(el('button',{'class':'btn',on:help},ic('again')+'Again'),el('button',{'class':'btn go',on:function(){show(i)}},'My turn'+ic('hand')))})}
     var tools=el('div',{'class':'tools'});tools.append(el('button',{'class':'pill','aria-label':'Listen',on:function(){talk(askWords(q))}},ic('on')),el('button',{'class':'pill',on:function(){miss();help()}},ic('eye')+'Show me'),el('button',{'class':'pill',on:next},'Skip'+ic('next')));
-    main.append(pad,tools);talk(askWords(q))}
+    main.append(pad,tools);if(!isLong(q))talk(askWords(q))}
   function end(){var ok=list.slice(0,first).filter(function(x){return !x.bad}).length,n=ok>=first*.9?3:ok>=first*.7?2:1,g=S.g;if(id&&n>starsOf(g,id))S.stars[g+id]=n;save();
     page();header(id,null,s);var e=el('div',{'class':'end'});
     e.innerHTML='<svg class="art" viewBox="0 0 300 190" aria-hidden="true"><path d="M0 0h300v190H0z" fill="#33479F"/>'+range(22).map(function(i){return '<circle cx="'+(i*71+9)%300+'" cy="'+(i*37+8)%120+'" r="'+(1+i%3)+'" fill="#fff"/>'}).join('')+'<path d="M-10 190Q150 96 310 190Z" fill="#FFE58A" stroke="#1B2547" stroke-width="4"/><ellipse cx="82" cy="174" rx="20" ry="6" fill="#EBC24C"/><ellipse cx="214" cy="168" rx="16" ry="5" fill="#EBC24C"/><svg x="112" y="28" width="78" height="117">'+ship(s.c,s.sym,s.ct).replace('class="flame"','display="none"')+'</svg><svg x="196" y="88" width="58" height="58">'+mascot('yay')+'</svg></svg><h2>You did it!</h2>'+stars(n)+'<p style="font-size:22px">'+ok+' / '+first+' first time</p>';
@@ -561,6 +649,53 @@ function fly(id,mode,s,given){
     if(id){var l=GRADE[g][s.id],nx=l[l.indexOf(id)+1];if(nx)r.append(el('button',{'class':'btn go',on:function(){level(nx,'watch')}},'Next level'+ic('play')));else r.append(el('button',{'class':'btn go',on:home},'Home'+ic('home')))}
     e.append(r);app.append(e);win();if(n>1)confetti()}
   i=-1;next();
+}
+
+/* ===== Remember x: learn the times facts by heart =====
+   Three new facts at a time. A new fact is shown with a memory hook, then asked at once, then again after longer and longer gaps,
+   mixed with facts the child already knows. Learned facts come back after 1, 2, 4, 7 and 14 days (S.mem: b = how well known, due = next day).
+   3 x 7 and 7 x 3 are one fact, so learning one table also fills dots in the others. */
+var GAP=[0,1,2,4,7,14],EASY=[2,10,5,3,4,6,9,8,7],TABLES=[2,10,5,3,4,8,6,9,7];
+function mkey(a,b){return Math.min(a,b)+'x'+Math.max(a,b)}
+function mem(a,b){return S.mem[mkey(a,b)]||{b:0,due:0}}
+function today(){var d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function setMem(a,b,v){v=Math.max(0,Math.min(5,v));S.mem[mkey(a,b)]={b:v,due:today()+GAP[v]};save()}
+function dueFacts(){return Object.keys(S.mem).filter(function(k){return S.mem[k].due<=today()}).map(function(k){return k.split('x').map(Number)})}
+function memNext(){return TABLES.filter(function(n){return EASY.some(function(k){return !mem(n,k).b})})[0]}
+function memCard(){return el('button',{'class':'lv mem',style:'--c:#12894D',on:memHome},'<span class="n">×</span><b>Remember ×</b><span>Learn 3 facts a day</span>')}
+function memBar(t,back){var b=el('div',{'class':'bar'});b.append(el('button',{'class':'pill','aria-label':'Back',on:back},ic('home')),el('span',{'class':'lvtitle'},t),el('span',{'class':'grow'}),muteBtn(),el('img',{'class':'logo',src:LOGO,alt:'Insightia International Academy'}));app.append(b)}
+function memHome(){
+  page();memBar('Remember ×',home);var due=dueFacts(),nx=memNext(),g=el('div',{'class':'tb'});
+  if(due.length){var t=el('div',{'class':'more'});t.append(el('button',{'class':'btn go',on:function(){memGo(null)}},'Today ('+due.length+')'+ic('play')));app.append(t)}
+  range(9).forEach(function(i){var n=i+2;g.append(el('button',{'class':n===nx?'next':'','aria-label':'Times '+n,on:function(){memGo(n)}},'<b>× '+n+'</b><span class="pips">'+range(9).map(function(j){var b=mem(n,j+2).b;return '<i class="'+(b>2?'m2':b?'m1':'')+'"></i>'}).join('')+'</span>'))});
+  app.append(g,el('div',{'class':'key'},'<span><i></i>New</span><span><i class="m1"></i>Learning</span><span><i class="m2"></i>I know it!</span>'));
+}
+function memPlan(n){ /* the order of cards: s = show, a = ask */
+  function f(a,b){return {a:a,b:b}}
+  if(n===null)return shuffle(dueFacts()).slice(0,12).map(function(p){var s=rnd(0,1);return {t:'a',f:f(p[s],p[1-s]),last:1}});
+  var ks=EASY.slice().sort(function(x,y){return Math.min(1,mem(n,x).b)-Math.min(1,mem(n,y).b)||(mem(n,x).b?mem(n,x).b-mem(n,y).b:0)}),N=ks.slice(0,3).map(function(k){return f(n,k)}),newK=N.map(function(x){return mkey(x.a,x.b)});
+  var known=Object.keys(S.mem).filter(function(k){return S.mem[k].b&&newK.indexOf(k)<0}).map(function(k){return k.split('x').map(Number)});if(known.length<4)known=known.concat([[2,2],[2,3],[10,2],[10,3],[2,5],[10,4]].filter(function(p){return newK.indexOf(mkey(p[0],p[1]))<0}));known=shuffle(known);var ki=0;
+  var asked=[0,0,0];
+  return 's0 a0 k a0 s1 a1 a0 a1 k a1 s2 a2 a0 a2 k a1 a2 k a0 a1 a2'.split(' ').map(function(c,i,all){if(c==='k'){var p=known[ki++%known.length];return {t:'a',f:f(p[0],p[1])}}
+    var j=+c[1],x=N[j];if(c[0]==='s')return {t:'s',f:x};var turn1=++asked[j]%3===0;return {t:'a',f:turn1?f(x.b,x.a):x,hook:x,isNew:1,last:all.lastIndexOf(c)===i}});
+}
+function memGo(n){
+  page();app.style.setProperty('--c','#12894D');memBar(n===null?'Today':'Remember × '+n,memHome);
+  var plan=memPlan(n),i=-1,total=plan.length,clk=el('div',{'class':'clock',role:'img','aria-label':'Progress',style:'margin:12px 0'},'<i style="width:0"></i>'),main=el('div'),learned=[],flag={};app.append(clk,main);
+  function Qh(f){return Q('x',f.a,f.b,'hook')}
+  function next(){i++;clk.firstChild.style.width=Math.round(i/plan.length*100)+'%';if(i>=plan.length)return end();plan[i].t==='s'?show(plan[i].f,next):ask(plan[i])}
+  function show(f,then){var me=++turn;keyFn=null;main.innerHTML='';var ui=board();main.append(ui.root);
+    (async function go(){me=++turn;ui.opts.innerHTML='';if(!await play(ui,Qh(f),'watch',me))return;ui.opts.innerHTML='';ui.opts.append(el('button',{'class':'btn',on:go},ic('again')+'Again'),el('button',{'class':'btn go',on:function(){hush();then()}},'I got it'+ic('play')))})()}
+  function ask(c){var me=++turn,f=c.f,q=Qh(f),lock=false;hush();main.innerHTML='';var b=el('div',{'class':'board'}),a=el('div',{'class':'ask'}),eq=el('div',{'class':'eq'},eqHTML(q)),ch=el('div',{'class':'cap cheer','aria-live':'polite'});a.append(eq,ch);b.append(a);
+    var pad=numpad(3,function(v){if(!lock)eq.innerHTML=eqHTML(q,v)},function(v){if(lock)return;lock=true;var k=mkey(f.a,f.b);
+      if(v===q.ans){good();eq.innerHTML=eqHTML(q,v,'full');ch.innerHTML='<span class="w">'+['Yes!','Good!','Great!'][rnd(0,2)]+'</span>';if(c.last){setMem(f.a,f.b,flag[k]?1:mem(f.a,f.b).b+1);if(learned.indexOf(k)<0)learned.push(k)}talk(plain(q,q.ans)).then(function(){if(me===turn)next()})}
+      else miss()});
+    function miss(){lock=true;var k=mkey(f.a,f.b);bad();eq.innerHTML=eqHTML(q,q.ans,'no');ch.innerHTML='<span class="w">Look!</span>';if(c.last||!c.isNew){flag[k]=1;if(mem(f.a,f.b).b)setMem(f.a,f.b,0)}
+      if(plan.length<total+6)plan.splice(Math.min(i+3,plan.length),0,{t:'a',f:f,hook:c.hook,isNew:c.isNew,last:c.last});var h=c.hook||(HOOK[f.a]?f:{a:f.b,b:f.a});setTimeout(function(){if(me===turn)show(h,function(){ask({f:f,hook:c.hook,isNew:c.isNew})})},900)}
+    var tools=el('div',{'class':'tools'});tools.append(el('button',{'class':'pill','aria-label':'Listen',on:function(){talk(askWords(q))}},ic('on')),el('button',{'class':'pill',on:function(){if(!lock)miss()}},ic('eye')+'Show me'));main.append(b,pad,tools);talk(askWords(q))}
+  function end(){page();memBar('Remember ×',memHome);var e=el('div',{'class':'end'},'<div style="width:120px">'+mascot('yay')+'</div><h2>'+(n===null?'Well done!':'You know these!')+'</h2><div class="learned">'+learned.map(function(k){var p=k.split('x');return '<span>'+p[0]+' × '+p[1]+' = '+p[0]*p[1]+'</span>'}).join('')+'</div>'),r=el('div',{'class':'tools'});
+    r.append(el('button',{'class':'btn go',on:memHome},'My facts'+ic('play')));e.append(r);app.append(e);win();confetti()}
+  next();
 }
 
 /* ===== 1-minute race: beat your own best ===== */
