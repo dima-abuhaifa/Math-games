@@ -603,18 +603,19 @@ function picGroup(st,q){
 
 /* 14. which one is closer? A number between two tens or two hundreds on a number line */
 function between(v,u){var lo=Math.floor(v/u)*u;return [lo,lo+u,lo+u/2]}
-function closerAsk(q){var b=between(q.a,q.b);return {q:'Which one is closer?',ans:q.ans,opts:[b[0],b[1]],tip:'Is '+q.a+' before or after '+b[2]+'?'}}
+function closerAsk(q){var b=between(q.a,q.b);return {q:'Which one is closer?',ans:q.ans,opts:[b[0],b[1]],tip:'Is '+q.a+' before or after the middle point?'}}
 function roundLine(st,v,u){
   var b=between(v,u),y=120,x0=80,x1=560,o={},z=42;view(st,0,0,640,200);function X(n){return x0+(n-b[0])/u*(x1-x0)}
   put(st,'line',{x1:x0-14,x2:x1+14,y1:y,y2:y,stroke:INK,'stroke-width':6,'stroke-linecap':'round'});
-  range(11).forEach(function(i){var big=i%10===0,m=i===5,x=x0+(x1-x0)*i/10,h=big?20:m?16:9;put(st,'line',{x1:x,x2:x,y1:y-h,y2:y+h,stroke:m?'#8344D6':INK,'stroke-width':big||m?6:3,'stroke-linecap':'round'})});
+  range(11).forEach(function(i){var big=i%10===0,x=x0+(x1-x0)*i/10,h=big?20:9;put(st,'line',{x1:x,x2:x,y1:y-h,y2:y+h,stroke:INK,'stroke-width':big?6:3,'stroke-linecap':'round'})});
   o.end=[0,1].map(function(i){return put(st,'text',{x:i?x1:x0,y:y+68,'text-anchor':'middle','font-size':z},b[i])});
-  o.mid=function(){put(st,'text',{x:(x0+x1)/2,y:y+56,'text-anchor':'middle','font-size':30},b[2]).style.fill='#8344D6'};
+  /* the middle is only a point: a number there would confuse the children */
+  put(st,'circle',{cx:(x0+x1)/2,cy:y,r:11,fill:'#8344D6',stroke:INK,'stroke-width':3.5});
   var ball=put(st,'g'),w=String(v).length*z*.36+10;put(ball,'path',{d:'M0 0L-9 -16H9Z',fill:ORANGE,stroke:INK,'stroke-width':3});put(ball,'rect',{x:-w,y:-18-z*1.3,width:2*w,height:z*1.35,rx:12,fill:ORANGE,stroke:INK,'stroke-width':3.5});put(ball,'text',{y:-24-z*.18,'text-anchor':'middle','font-size':z},v).style.fill='#fff';at(ball,X(v),y-6);
   o.hop=async function(){var t=roundTo(v,u);at(ball,X(t),y-6,900);note(5);await wait(900);o.end[t===b[0]?0:1].style.fill='#12894D';ball.children[1].setAttribute('fill','#12894D');await wait(300)};
   return o}
 function picRound(st,q){var b=between(q.a,q.b),l=roundLine(st,q.a,q.b);
-  return [{cap:'<b>'+q.a+'</b> is between '+b[0]+' and '+b[1]},{cap:'<b>'+b[2]+'</b> is the middle',run:async function(){l.mid();await wait(300)}},{ask:closerAsk(q),run:l.hop}]}
+  return [{cap:'<b>'+q.a+'</b> is between '+b[0]+' and '+b[1]},{cap:q.a+' is <b>'+(q.a<b[2]?'before':'after')+'</b> the middle'},{ask:closerAsk(q),run:l.hop}]}
 
 /* 15. numbers that end in zeros: a hand hides the zeros, multiply or divide, then the zeros come back */
 var HAND='<g stroke="#1B2547" stroke-width="2.600" stroke-linejoin="round" fill="#FFCB2E"><rect x="7" y="7" width="7.500" height="24" rx="3.700"/><rect x="14.500" y="2" width="7.500" height="28" rx="3.700"/><rect x="22" y="3" width="7.500" height="28" rx="3.700"/><rect x="29.500" y="9" width="7" height="22" rx="3.500"/><path d="M7 24Q3 17 .8 20 0 23 4 31 9 46 22 46 36.500 45 36.500 30V23H7Z"/></g><path d="M8.500 23.500h26.500v4H8.500z" fill="#FFCB2E"/>';
@@ -859,7 +860,7 @@ function tenForm(q){
   var s1=line(q.a+' − '+f,X),s2=line('10 − '+r,Y);g.append(e,w);
   return {root:g,cells:[{b:A,v:f,p:q.a+' − □ = 10',n:1},{b:B,v:r,p:q.b+' = '+f+' + □',n:1},{b:X,v:10,p:q.a+' − '+f,tip:'Take away all the ones',n:2,on:s1},{b:Y,v:q.ans,p:'10 − '+r,tip:r+' + □ = 10',n:3,on:s2}],end:function(){end.innerHTML=q.ans;end.className='bx full'}}}
 /* which one is closer? */
-function roundForm(q){var g=el('div',{'class':'rl'}),st=sv('svg',{viewBox:'0 0 640 200','class':'pic'}),l=roundLine(st,q.a,q.b),a=closerAsk(q),c=pickCell(a);l.mid();g.append(st);return {root:g,cells:[c],end:l.hop}}
+function roundForm(q){var g=el('div',{'class':'rl'}),st=sv('svg',{viewBox:'0 0 640 200','class':'pic'}),l=roundLine(st,q.a,q.b),a=closerAsk(q),c=pickCell(a);g.append(st);return {root:g,cells:[c],end:l.hop}}
 function gridForm(q){
   var P=parts(q.a),n=P.length,R=rows(n),top=(R.wide(q.a,'a'),R.wide(ARROW.split(n)),R.row('×',null)),mid=R.row(q.b,null,'b'),cells=[],k;R.root.classList.add('gm');
   for(k=n-1;k>=0;k--)cells.push({b:top[k],v:P[k],p:q.a+' = '+P.slice(k+1).reverse().map(function(v){return v+' + '}).join('')+(k?'…':'□'),say:'Break apart '+q.a,n:k===n-1?1:2});
