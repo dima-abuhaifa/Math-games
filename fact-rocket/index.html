@@ -292,6 +292,8 @@ function closer(u,lo,hi){return function(){return many(function(){var v=rnd(lo,h
 function small(op){return function(){return many(function(){var a=rnd(13,op==='+'?89:98),b=rnd(3,9);if(op==='+'?(a%10+b<10||a+b>99):(a%10>=b&&Math.random()<.7||a-b<10||a%10===0))return null;return Q(op,a,b,'col')})}}
 /* numbers that end in zeros: hide the zeros, multiply or divide, bring back the zeros */
 function zerosX(us){return function(){var o=[];us.forEach(function(u){for(var n=2;n<=9;n++)for(var k=u===10&&us.length===1?1:2;k<=9;k++)if(n*k*u<1000||u===100)o.push(Q('x',k*u,n,'zero'))});return o}}
+/* 120 x 4: think 12 x 4, then bring back the zero */
+function zerosBig(){return pairs(2,32,function(n,k){return n<6&&k>10&&k%10>0&&k%10<6&&n*k<=100},function(n,k){return Q('x',k*10,n,'zero')})}
 function tenX(){return range(8).map(function(i){return rnd(0,1)?Q('x',i+2,10,'zero'):Q('x',10,i+2,'zero')})}
 function zerosD(){return pairs(1,9,function(n,k){return n>1&&n*k<10},function(n,k){return Q('/',n*k*10,n,'zero')})}
 /* q = 30 x 4: gives {z: zeros hidden, a, b: the numbers without them, small: 3 x 4} */
@@ -331,12 +333,12 @@ function facts(op,ns,n){return [P(op+ns,op==='x'?tables(ns):shares(ns),n||8,{tea
 var ALL=[2,3,4,5,6,7,8,9],GAME={
  2:{bond:[[P('b10',b10,8,{teach:1}),P('f1+',fam(plusMinus('+',1)),2,{teach:1})],[P('b20',b20,5,{teach:1}),P('b100t',b100t,4,{teach:1})],[P('b100f',b100f,8,{teach:1})],[P('b100',b100,8,{teach:1})]],
   '+':sums('+',2),'-':sums('-',2),
-  x:[facts('x',[2,5],6).concat(P('x10',tenX,3,{teach:1})),facts('x',[3,4]),facts('x',[6,9]),facts('x',[7,8])],
+  x:[facts('x',[2,5],6).concat(P('x10',tenX,3,{teach:1})),facts('x',[3,4]).concat(P('x10',tenX,1)),facts('x',[6,9]).concat(P('x10',tenX,1)),facts('x',[7,8]).concat(P('x10',tenX,1))],
   '/':[facts('/',[2,5,10]),facts('/',[3,4]),facts('/',[6,9]),facts('/',[7,8])],
   r:[[P('r10',closer(10,11,99),10,{teach:1})],[P('r100',closer(100,101,989),10,{teach:1})]]},
  3:{bond:[[P('b10',b10,4,{teach:1}),P('b20',b20,4),P('f1+',fam(plusMinus('+',1)),2,{teach:1})],[P('b100t',b100t,4,{teach:1}),P('b100f',b100f,4,{teach:1})],[P('b100',b100,8,{teach:1})],[P('b1000h',b1000h,3,{teach:1}),P('b1000',b1000,5,{teach:1})]],
   '+':sums('+',3),'-':sums('-',3),
-  x:[facts('x',ALL,9),[P('z1',zerosX([10]),4,{teach:1}),P('z2',zerosX([100]),4,{teach:1}),P('fz',fam(zerosX([10])),1)],[P('x21',bigX(12,98),6,{two:MUL}),P('z1',zerosX([10]),1)],[P('x31',bigX(112,989),5,{two:MUL}),P('z2',zerosX([100]),1)]],
+  x:[facts('x',ALL,9),[P('z1',zerosX([10]),4,{teach:1}),P('z2',zerosX([100]),4,{teach:1}),P('fz',fam(zerosX([10])),1)],[P('x21',bigX(12,98),6,{two:MUL}),P('z1',zerosX([10]),1)],[P('x31',bigX(112,989),5,{two:MUL}),P('z3',zerosBig,2,{teach:1}),P('z2',zerosX([100]),1)]],
   '/':[facts('/',ALL,9),[P('zd',zerosD,6,{teach:1}),P('d',shares(ALL),2),P('f/',fam(shares(ALL)),1)],[P('db1',bond2(true),6,{teach:1}),P('zd',zerosD,1)],[P('db2',bond2(false),6,{teach:1}),P('zd',zerosD,1)]],
   r:[[P('r10',closer(10,11,994),10,{teach:1})],[P('r100',closer(100,101,989),10,{teach:1})]]}
 };
