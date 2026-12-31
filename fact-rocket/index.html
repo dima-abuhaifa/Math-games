@@ -143,13 +143,16 @@ em{font-style:normal;font-weight:800;color:var(--soft);font-size:15px}.lv em{gri
 .wr>div{display:flex;align-items:center;white-space:pre;min-height:1.62em}.wr .off{visibility:hidden}.wr .soft{color:var(--soft);min-height:1.3em}.wr .red{color:var(--bad)}
 .wr i{display:grid;place-items:center;font-style:normal;min-width:2.25em;height:1.55em;padding:0 .2em;border:3px dashed #7F92B8;border-radius:12px;background:#fff;color:var(--ink)}
 .wr i.p0{background:#FFF6D6}.wr i.p1{background:#E3F6EA}.wr i.p2{background:#E6EFFD}
+.tenf{display:grid;justify-items:center;gap:10px}.fly .tenf .eq{font-size:clamp(34px,8.4vw,54px);padding-bottom:2.1em}.tenf .eq .b{position:relative;display:inline-block}
+.under9{position:absolute;top:100%;left:50%;transform:translateX(-50%);display:grid;justify-items:center;font-size:.62em;width:5.4em}.under9 .fan{width:100%}.under9 .two{display:grid;grid-template-columns:1fr 1fr;justify-items:center;width:100%}
+.under9 i{display:grid;place-items:center;font-style:normal;width:2.1em;height:2.1em;border:4px dashed #7F92B8;border-radius:50%;background:#FFE6D6;color:var(--ink)}
 .zf{display:grid;justify-items:center;gap:4px;font:800 clamp(34px,8.5vw,50px)/1.2 var(--display);min-height:200px;align-content:start}.zf>div{display:flex;align-items:center;gap:.25em;white-space:pre}.zf>div>span{display:flex}
 .z{position:relative;color:var(--bad);width:.86em;line-height:inherit}.z svg{position:absolute;left:-18%;top:0;width:136%;height:100%;opacity:0;transform:translateY(60%);transition:.3s}.z.hid svg{opacity:1;transform:none}.hotz{animation:hotz 1s infinite;border-radius:12px;box-shadow:0 0 0 4px #FFD3BC}
 @keyframes hotz{50%{box-shadow:0 0 0 7px var(--b)}}
 .zf i,.fr i{display:grid;place-items:center;font-style:normal;min-width:1.9em;height:1.35em;border:3px dashed #7F92B8;border-radius:13px;background:#fff;color:var(--ink);font-size:.85em}
 .fam{display:grid;justify-items:center;gap:10px}.fam .eq.sm{font-size:clamp(30px,7vw,42px)}.fr{display:flex;align-items:center;gap:.25em;font:800 clamp(28px,7vw,40px)/1.2 var(--display)}
 .rl{width:100%;max-width:640px}.rl .pic{height:auto;max-height:none}.rl+.cheer{font-size:clamp(24px,5.6vw,34px)}
-.wr i.now,.zf i.now,.fr i.now{border-color:var(--b);border-style:solid;box-shadow:0 0 0 4px #FFD3BC}.wr i.ok,.zf i.ok,.fr i.ok{border-style:solid;border-color:var(--ink);color:var(--ans)}.wr i.no,.zf i.no,.fr i.no{background:var(--bad-soft)!important;color:var(--bad);animation:shake .4s}
+.wr i.now,.under9 i.now,.zf i.now,.fr i.now{border-color:var(--b);border-style:solid;box-shadow:0 0 0 4px #FFD3BC}.wr i.ok,.under9 i.ok,.zf i.ok,.fr i.ok{border-style:solid;border-color:var(--ink);color:var(--ans)}.wr i.no,.under9 i.no,.zf i.no,.fr i.no{background:var(--bad-soft)!important;color:var(--bad);animation:shake .4s}
 .pic.tall{height:clamp(300px,54vh,500px)}
 .mark{position:absolute;left:0;right:0;bottom:calc(30px + var(--m)*(100% - 190px));border-top:4px dashed #fff;opacity:.6}.mark.past{border-color:var(--sun);opacity:1}
 .cheer .w svg{width:44px;height:44px;color:var(--good)}
@@ -312,7 +315,7 @@ function bigX(lo,hi){return function(){return many(function(){var a=rnd(lo,hi),q
 /* ===== the games =====
    Each rocket is one long game with levels. A level is a list of parts:
    id: remembers the last numbers, so the next try gets new ones    get: makes the facts    n: how many are asked
-   two: two methods, mixed in random order    teach: how many examples are shown the first time (one for each method when there are two) */
+   best: which facts make a good example    two: two methods, mixed in random order    teach: how many examples are shown the first time (one for each method when there are two) */
 var SKILLS=[{id:'bond',nm:'Bonds',sym:'10',c:'#FFCB2E',ct:'#1B2547'},{id:'+',nm:'Add',sym:'+',c:'#2476E8'},{id:'-',nm:'Take away',sym:'−',c:'#D93A40'},{id:'x',nm:'Times',sym:'×',c:'#12894D'},{id:'/',nm:'Share',sym:'÷',c:'#8344D6'},{id:'r',nm:'Round',sym:'≈',c:'#D9468F'}];
 var NAMES=['Basics','Easy','Medium','Hard'],ADD=['col','split'],MUL=['grid','long'];
 function P(id,get,n,x){var o={id:id,get:get,n:n};for(var k in x||{})o[k]=x[k];return o}
@@ -324,7 +327,7 @@ function add10(){return pairs(1,9,function(a,b){return a+b<=10},function(a,b){re
 function sub10(){return pairs(1,9,function(a,b){return a+b<=10},function(a,b){return Q('-',a+b,b,'frame',{u:1})})}
 /* Add and Take away: the same number sizes for both grades. Grade 3 has more facts to 20, and two carries or borrows in Hard */
 function sums(op,g){var plus=op==='+',m=plus?99:0,h=plus?999:0,g3=g===3,hard=plus?big('+',112,799,112,799,h):big('-',312,989,112,799,0);
-  return [[P('b10',b10,g3?2:4,{teach:1})].concat(g3?[P('b20',b20,2)]:[],[P('to10'+op,plus?add10:sub10,g3?1:3,g3?{}:{teach:1}),P('to20'+op,plus?addU(1):subU(1),g3?5:3,{teach:1}),P('f1'+op,fam(plusMinus(op,1)),2,{teach:1})]),
+  return [[P('b10',b10,g3?2:4,{teach:1})].concat(g3?[P('b20',b20,2)]:[],[P('to10'+op,plus?add10:sub10,g3?1:3,g3?{}:{teach:1}),P('to20'+op,plus?addU(1):subU(1),g3?5:3,{teach:1,best:plus?null:crossesTen}),P('f1'+op,fam(plusMinus(op,1)),2,{teach:1})]),
     [P('21'+op,small(op),6,{two:ADD}),P('f2'+op,fam(noCarry(op)),1)],
     [P('22'+op,plus?big('+',12,79,12,79,m):big('-',31,98,12,79,0),3,{two:ADD}),P('32'+op,plus?big('+',112,899,12,98,h):big('-',121,989,12,98,0),3,{two:ADD,quiet:1}),P('f3'+op,fam(plusMinus(op,10)),1)],
     [P('33'+op,g3?hardest(hard):hard,g3?6:5,{two:ADD}),P('f4'+op,fam(plusMinus(op,100)),1)]]}
@@ -344,8 +347,10 @@ var ALL=[2,3,4,5,6,7,8,9],GAME={
 /* quick facts for the 1-minute race */
 var RACE={2:{bond:[b10,b20,b100t],'+':[add10,addU(1)],'-':[sub10,subU(1)],x:[tables(ALL),tenX],'/':[shares(ALL)]},3:{bond:[b10,b100t,b1000h],'+':[addU(1),addU(10),addU(100)],'-':[subU(1),subU(10),subU(100)],x:[tables(ALL),tenX],'/':[shares(ALL)]}};
 function levelName(sk,i){return sk==='r'?['Nearest 10','Nearest 100'][i]:NAMES[i]}
+/* 16 - 9 goes past ten: break 9 into 6 and 3, take 6 to reach 10, then take 3 */
+function crossesTen(q){return q.op==='-'&&q.see==='frame'&&(q.u||1)===1&&q.a>10&&q.ans<10}
 /* which picture and which written method a question uses; also understands questions saved by older versions */
-function seeOf(q){return q.see==='blocks'||q.see==='line'?'col':q.see==='share'?(isLong(q)?'long':'zero'):q.see}
+function seeOf(q){if(crossesTen(q))return 'ten';return q.see==='blocks'||q.see==='line'?'col':q.see==='share'?(isLong(q)?'long':'zero'):q.see}
 function starsOf(g,sk,i){return S.done[g+sk+i]||0}
 function skill(id){return SKILLS.filter(function(s){return s.id===id})[0]}
 /* the cards of one level, with new numbers every time */
@@ -356,7 +361,7 @@ function deal(g,sk,lv){
     pick(p,p.n).forEach(function(q,i){if(sees)q.see=sees[i];ask.push({q:q})});
     if(!first||p.quiet)return;
     if(p.two)pick(p,2).forEach(function(q,i){q.see=p.two[i];teach.push({q:q,show:'watch'})});
-    else if(p.teach)pick(p,p.teach).forEach(function(q,i){if(p.teach===2)q.see=['kids','group'][i];teach.push({q:q,show:'watch'})});
+    else if(p.teach)pick(p.best?P(p.id,function(){return p.get().filter(p.best)}):p,p.teach).forEach(function(q,i){if(p.teach===2)q.see=['kids','group'][i];teach.push({q:q,show:'watch'})});
   });
   /* one more example that the child builds, for the facts that have a picture to tap */
   if(first&&!FORM[seeOf(teach[0].q)]){var p0=GAME[g][sk][lv][0],q0=pick(p0,1)[0];teach.splice(1,0,{q:q0,show:'try'})}
@@ -418,6 +423,18 @@ function picFrame(st,q){
   }
   return steps;
 }
+
+/* 1b. 16 - 9 with a number bond: the frames above, the bond under the 9 and the two short steps below */
+function picTen(st,q){
+  var steps=picFrame(st,q),f=q.a-10,r=q.b-f,y=268;view(st,10,66,620,330);
+  function t(x,yy,s,c){var e=put(st,'text',{x:x,y:yy,'text-anchor':'middle','font-size':44},s);if(c)e.style.fill=c}
+  function ball(x,v){arrow(st,206+(x-206)*.25,y+10,x,y+38);var g=put(st,'g');at(g,x,y+72);put(g,'circle',{r:31,fill:'#FFE6D6',stroke:INK,'stroke-width':4});put(g,'text',{y:12,'text-anchor':'middle','font-size':36},v);note(5)}
+  t(110,y,q.a,BLUE);t(160,y,'−');t(206,y,q.b,ORANGE);
+  var go=steps[1].run,last=steps[3].run;
+  steps[1].run=async function(){ball(160,f);await go()};steps[2].ask={q:q.b+' = '+f+' + □',ans:r};
+  steps[2].run=async function(){ball(252,r);await wait(300);t(470,y+20,q.a+' − '+f+' = 10');await wait(300)};
+  steps[3].run=async function(){await last();t(470,y+84,'10 − '+r+' = '+q.ans,'#12894D');await wait(250)};
+  steps.forEach(function(s,i){s.n=[1,1,1,3][i]});return steps}
 
 /* 2. the hundred square: bonds of 100, and of 1000 when each box is worth 10 */
 function picSquare(st,q){
@@ -677,7 +694,7 @@ function picHook(st,q){
   else if(parts.length>1)steps.push({cap:parts[0]*k+' + '+parts[1]*k+' = <b>'+n*k+'</b>'});
   return steps;
 }
-function picture(st,q){st.innerHTML='';st.classList.remove('tall');view(st,0,0,W,H);return {frame:picFrame,square:picSquare,kids:picKids,group:picGroup,long:picLong,hook:picHook,col:picCol,split:picSplit,grid:picGrid,bond:picBond,round:picRound,zero:picZero,fam:picFam}[seeOf(q)](st,q).concat([{fin:1}])}
+function picture(st,q){st.innerHTML='';st.classList.remove('tall');view(st,0,0,W,H);return {frame:picFrame,ten:picTen,square:picSquare,kids:picKids,group:picGroup,long:picLong,hook:picHook,col:picCol,split:picSplit,grid:picGrid,bond:picBond,round:picRound,zero:picZero,fam:picFam}[seeOf(q)](st,q).concat([{fin:1}])}
 
 /* ===== drawings used around the game ===== */
 var IC={tip:'<path d="M12 1a8 8 0 0 0-5 14.200V18h10v-2.800A8 8 0 0 0 12 1zM8 20h8v1.500H8zM10 23h4"/>',home:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',on:'<path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',off:'<path d="M3 9v6h4l6 5V4L7 9z"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
@@ -740,14 +757,14 @@ async function play(ui,q,mode,me){
   function gone(){return me!==turn||ui.stop}
   ui.eq.innerHTML=q.see==='fam'?eqHTML(q,q.ans,'full'):eqHTML(q);ui.tip.innerHTML='';ui.notes.innerHTML='';ui.notes.classList.toggle('none',!!HOW[seeOf(q)]||!!HOW[seeOf(q)+q.op]);ui.opts.innerHTML='';ui.cap.innerHTML='';ui.mood('look');
   var H1=howBox(q);if(ui.how)ui.how.remove();ui.how=H1.root;if(H1.root)ui.root.prepend(H1.root);ui.root.classList.toggle('withhow',!!H1.root);
-  var steps=picture(ui.pic,q);await wait(350);
+  var steps=picture(ui.pic,q),heard='';await wait(350);
   for(var i=0;i<steps.length;i++){var st=steps[i];if(gone())return false;H1.go(st.n);
     if(st.pre)await st.pre();
-    if(st.fin){ui.eq.innerHTML=eqHTML(q,q.ans,'full');ui.say('<b>'+plain(q,q.ans)+'</b>');ui.mood('yay');good();await talk(plain(q,q.ans));break}
+    if(st.fin){ui.eq.innerHTML=eqHTML(q,q.ans,'full');ui.say('<b>'+plain(q,q.ans)+'</b>');ui.mood('yay');good();await(plain(q,q.ans)===heard?wait(900):talk(plain(q,q.ans)));break}
     if(st.ask){
       if(mode==='try'){ui.say(askHTML(st.ask));talk(st.ask.q);await choose(ui,st.ask);if(gone())return false;ui.mood('look')}
       else{ui.say(askHTML(st.ask));await wait(st.ask.q.indexOf('□')<0?1500:750);if(gone())return false}
-      ui.say(askHTML(st.ask,st.ask.ans,'full'));var said=talk(st.ask.q.indexOf('□')<0?st.ask.q+' '+st.ask.ans:fixOne(st.ask,st.ask.ans).replace('□',st.ask.ans));
+      ui.say(askHTML(st.ask,st.ask.ans,'full'));var full=st.ask.q.indexOf('□')<0?st.ask.q+' '+st.ask.ans:fixOne(st.ask,st.ask.ans).replace('□',st.ask.ans),said=mode==='watch'?talk(heard=full):null;
       if(st.run)await st.run();if(gone())return false;if(mode==='watch')await said;else await wait(500);
       if(st.note)ui.notes.append(el('span',null,st.note));
     }else{
@@ -780,13 +797,14 @@ function formPad(F,q,ask,cheer,miss,finish,steps){
   /* alts: more than one number is right. Wait while a longer right number could still be typed */
   function full(c,v){if(!c.alts)return v.length>=String(c.v).length;var A=c.alts.map(String);return A.some(function(x){return x===v})?!A.some(function(x){return x!==v&&x.indexOf(v)===0}):v.length>=Math.max.apply(0,A.map(function(x){return x.length}))}
   window.FactRocket.cell=function(){return C[i]};
-  function draw(){var c=C[i];C.forEach(function(x){x.b.classList.remove('now')});c.b.classList.remove('ok');c.b.classList.add('now');c.b.dataset.v=c.v;if(c.on)c.on();c.b.textContent='';steps(c.n);prompt(c);talk(c.say||c.p);
+  function draw(){var c=C[i];C.forEach(function(x){x.b.classList.remove('now')});c.b.classList.remove('ok');c.b.classList.add('now');c.b.dataset.v=c.v;if(c.on)c.on();c.b.textContent='';steps(c.n);prompt(c);
     picks.innerHTML='';pad.classList.toggle('none',!!(c.pick||c.tap));if(c.tap)c.tap(function(){check(String(c.v))});if(c.pick)c.pick.forEach(function(v){picks.append(el('button',{'class':'opt',on:function(){if(!busy)check(String(v))}},v))})}
   var pad=numpad(5,function(v){if(busy||i>=C.length||C[i].pick||C[i].tap)return;var c=C[i];c.b.textContent=v;if(v&&full(c,v))check(v)},function(v){if(!busy&&i<C.length&&!C[i].pick&&!C[i].tap)check(String(v))});
   function check(v){var c=C[i];busy=true;
     if(v===String(c.v)||c.alts&&c.alts.indexOf(+v)>=0){c.got=+v;c.b.classList.remove('now');c.b.classList.add('ok');if(c.pick)c.b.textContent=v;tone([660,880],.07);if(c.after)c.after();i++;pad.clear();busy=false;if(i<C.length)draw();else{busy=true;if(F.end)F.end();finish()}}
     else{bad();miss();c.b.classList.add('no');setTimeout(function(){c.b.classList.remove('no');c.b.textContent='';busy=false;pad.clear();prompt(c,true)},650)}}
   if(C.every(function(c){return !c.alts&&!c.tap&&String(c.v).length===1}))pad.classList.add('one');
+  wrap.say=function(){if(!busy&&i<C.length)talk(C[i].say||C[i].p)};   /* only when the child taps the speaker */
   wrap.tip=function(){if(!busy&&i<C.length)prompt(C[i],true)};
   pad.classList.add('form');wrap.append(picks,pad);setTimeout(function(){if(F.root.isConnected)draw()},0);return wrap}
 /* a thinking question inside a form */
@@ -865,6 +883,13 @@ function famForm(q){
     var rest={b:up?y:z,get v(){return (free.got||free.v)===f.p[0]?f.p[1]:f.p[0]},p:'Write a '+s+' fact',tip:'Which number is not used yet?'},big={b:up?z:x,v:f.big,p:'Write a '+s+' fact',tip:up?'All the parts make the big number':'Start with the big number: '+f.big};
     if(up)cells.push(free,rest,big);else cells.push(big,free,rest)});
   return {root:g,cells:cells}}
+/* 16 - 9: two circles under the 9, then 16 - 6 = 10 and 10 - 3 = 7 */
+function tenForm(q){
+  var f=q.a-10,r=q.b-f,g=el('div',{'class':'tenf'}),e=el('div',{'class':'eq'}),un=el('span',{'class':'under9'},ARROW.fan([0,1],2)),two=el('span',{'class':'two'}),nine=el('span',{'class':'b'},q.b),A=bx(),B=bx(),X=bx(),Y=bx(),end=el('span',{'class':'bx'},'&nbsp;'),w=el('div',{'class':'wr'});
+  two.append(A,B);un.append(two);nine.append(un);e.append(el('span',{'class':'a'},q.a),' − ',nine,' = ',end);
+  function line(t,b){var d=el('div',{'class':'off'});d.append(t+' = ',b);w.append(d);return function(){d.classList.remove('off')}}
+  var s1=line(q.a+' − '+f,X),s2=line('10 − '+r,Y);g.append(e,w);
+  return {root:g,cells:[{b:A,v:f,p:q.a+' − □ = 10',n:1},{b:B,v:r,p:q.b+' = '+f+' + □',n:1},{b:X,v:10,p:q.a+' − '+f,tip:'Take away all the ones',n:2,on:s1},{b:Y,v:q.ans,p:'10 − '+r,tip:r+' + □ = 10',n:3,on:s2}],end:function(){end.innerHTML=q.ans;end.className='bx full'}}}
 /* which one is closer? */
 function roundForm(q){var g=el('div',{'class':'rl'}),st=sv('svg',{viewBox:'0 0 640 200','class':'pic'}),l=roundLine(st,q.a,q.b),a=closerAsk(q),c=pickCell(a);l.mid();g.append(st);return {root:g,cells:[c],end:l.hop}}
 function gridForm(q){
@@ -885,13 +910,13 @@ function bondForm(q){var d=q.b,S0=stages(q),f=S0[S0.length-1],F=flow(),cells=[],
   S0.forEach(function(p,i){var ok=i===S0.length-1;cells.push(pickCell({q:p[0]+' + '+p[1]+': does it help?',ans:ok?'Yes':'No',opts:['Yes','No'],tip:'Can '+d+' kids share '+p[0]/10+' tens? Any left?'},2));
     if(!ok){var x=bx(),y=bx(),n=S0[i+1];cells.push({b:x,v:n[0],p:'Shift a ten: '+p[0]+' − 10',tip:tipFor(p[0]+' − 10'),n:3,on:function(){if(x.isConnected)return;F.down('− 10','+ 10','red');F.pair(x,y)}},{b:y,v:n[1],p:p[1]+' + 10',n:3})}});
   cells.push({b:a2,v:f[0]/d,p:f[0]+' ÷ '+d,n:4,on:function(){if(a2.isConnected)return;F.down('÷ '+d,'÷ '+d);F.pair(a2,b2)}},{b:b2,v:f[1]/d,p:f[1]+' ÷ '+d,n:4},{b:T,v:q.ans,p:f[0]/d+' + '+f[1]/d,n:5,on:function(){if(!T.isConnected)F.last(T)}});return {root:F.root,cells:cells}}
-var FORM={long:longForm,col:colForm,split:splitForm,grid:gridForm,bond:bondForm,zero:zeroForm,fam:famForm,round:roundForm};
+var FORM={long:longForm,col:colForm,split:splitForm,grid:gridForm,bond:bondForm,zero:zeroForm,fam:famForm,ten:tenForm,round:roundForm};
 
 /* the method in a few short steps; the step being done is lit */
 var HOW={'col+':['Ones under ones, tens under tens','Add the ones first','10 or more? Carry 1','Add the next column'],'col-':['Bigger number on top','Ones under ones, tens under tens','Top is smaller? Borrow 10','Take away, ones first'],
   'split+':['Break apart','Add each part','Put together'],'split-':['Break apart','Too small? Shift a ten','Take away each part','Put together'],
   long:['Ones under ones','Multiply the ones','10 or more? Carry','Multiply the next digit, add the carry'],grid:['Break apart','Write in the grid','Multiply each part','Add'],
-  bond:['Break apart','Does it help?','No? Shift a ten','Divide each part','Add'],'zerox':['Hide the zeros','Multiply','Bring back the zeros'],'zero/':['Hide the zeros','Divide','Bring back the zeros']};
+  bond:['Break apart','Does it help?','No? Shift a ten','Divide each part','Add'],ten:['Break the second number','Go to 10','Take away the rest'],'zerox':['Hide the zeros','Multiply','Bring back the zeros'],'zero/':['Hide the zeros','Divide','Bring back the zeros']};
 function howBox(q){var s=seeOf(q),L=HOW[s]||HOW[s+q.op],o={root:L?el('ol',{'class':'how'},L.map(function(t,i){return '<li data-n="'+(i+1)+'">'+t+'</li>'}).join('')):null,go:function(){}};
   if(L)o.go=function(n){if(n)[].forEach.call(o.root.children,function(li,i){li.className=i===n-1?'on':i<n-1?'was':''})};o.go(1);return o}
 
@@ -900,9 +925,11 @@ function howBox(q){var s=seeOf(q),L=HOW[s]||HOW[s+q.op],o={root:L?el('ol',{'clas
 function game(sk,lv,given){
   page();var s=skill(sk),g=S.g,levels=given?1:GAME[g][sk].length,list=given?given.map(function(q){return {q:q}}):deal(g,sk,lv);
   app.style.setProperty('--c',s.c);app.style.setProperty('--ct',s.ct||'#fff');header(s,given?null:lv);
-  var i=0,first=list.length,asked=list.filter(function(x){return !x.show}).length,dots=el('div',{'class':'dots'}),wrap=el('div',{'class':'fly',style:'--p:0'}),lane=el('div',{'class':'lane'},'<div class="stars0"></div>'+range(levels-1).map(function(k){return '<i class="mark'+(k<lv?' past':'')+'" style="--m:'+(k+1)/levels+'"></i>'}).join('')+MOON+'<div class="ship">'+ship(s.c,s.sym,s.ct)+'</div>'),main=el('div');
+  var i=0,first=list.length,asked=list.filter(function(x){return !x.show}).length,dots=el('div',{'class':'dots'}),wrap=el('div',{'class':'fly',style:'--p:0'}),lane=el('div',{'class':'lane'},'<div class="stars0"></div>'+range(levels-1).map(function(k){return '<i class="mark'+(k<lv?' past':'')+'" style="--m:'+(k+1)/levels+'"></i>'}).join('')+MOON+'<div class="ship">'+ship(s.c,s.sym,s.ct)+'</div>'),main=el('div'),told={};
   wrap.append(lane,main);app.append(dots,wrap);var tools=el('div',{'class':'tools'});
   function drawDots(){dots.innerHTML='';list.forEach(function(x,k){dots.append(el('button',{'class':(k===i?'now ':'')+(x.ok?'ok':''),'aria-label':(x.show?'Example ':'Question ')+(k+1),on:function(){show(k)}},x.ok?ic('tick'):x.show?ic(x.show==='try'?'hand':'eye'):k+1))});wrap.style.setProperty('--p',((lv||0)+list.filter(function(x){return x.ok}).length/list.length)/levels)}
+  /* the voice says a question once, when it opens. An instruction such as "Write another fact" is said once in a level */
+  function sayOnce(x){var t=askWords(x.q),k=x.q.see==='fam'||x.q.op==='r'?x.q.op==='r'?'r':'fam':null;if(x.said||k&&told[k])return;x.said=1;if(k)told[k]=1;talk(t)}
   function next(){for(var k=1;k<=list.length;k++){var j=(i+k)%list.length;if(!list[j].ok)return show(j)}end()}
   function show(k){i=k;var me=++turn,x=list[k],q=x.q,t0=Date.now(),lock=false;hush();drawDots();main.innerHTML='';main.className='';keyFn=null;wrap.classList.remove('boost');if(x.show)return example(x,me);
     var b=el('div',{'class':'board'}),ask=el('div',{'class':'ask'}),eq=el('div',{'class':'eq'},eqHTML(q,x.ok?q.ans:null,x.ok?'full':'')),cheer=el('div',{'class':'cap cheer','aria-live':'polite'});ask.append(eq,cheer);b.append(ask);main.append(b);
@@ -914,8 +941,8 @@ function game(sk,lv,given){
     function right(quick){lock=true;x.ok=1;if(!x.bad)trickyOk(q);good();cheer.innerHTML='<span class="w">'+(quick?'<b>Super fast!</b>':['Yes!','Good!','Great!','Well done!'][rnd(0,3)])+'</span>';drawDots();wrap.classList.add('boost');talk(plain(q,q.ans)).then(function(){if(me===turn)next()})}
     function miss(){if(!x.bad){x.bad=1;if(q.op!=='r')trickyAdd(q);if(list.length<first+3&&!x.copy)list.push({q:q,copy:1})}drawDots()}
     function help(){me=++turn;keyFn=null;hush();main.innerHTML='';main.className='';var ui=board();main.append(ui.root);play(ui,q,'watch',me).then(function(fin){if(!fin)return;x.seen=1;ui.opts.innerHTML='';ui.opts.append(el('button',{'class':'btn',on:help},ic('again')+'Again'),el('button',{'class':'btn go',on:function(){show(i)}},'My turn'+ic('hand')))})}
-    var tools=el('div',{'class':'tools'});tools.append(el('button',{'class':'pill','aria-label':'Listen',on:function(){talk(askWords(q))}},ic('on')),el('button',{'class':'pill',on:function(){if(pad.tip)pad.tip();else if(!lock)cheer.innerHTML='<div class="tip">'+ic('tip')+'<span>'+tipFor(plain(q,'□'))+'</span></div>'}},ic('tip')+'Tip'),el('button',{'class':'pill',on:function(){miss();help()}},ic('eye')+'Show me'),el('button',{'class':'pill',on:next},'Skip'+ic('next')));
-    main.append(pad,tools);if(!form)talk(askWords(q))}
+    var tools=el('div',{'class':'tools'});tools.append(el('button',{'class':'pill','aria-label':'Listen',on:function(){if(pad.say)pad.say();else talk(askWords(q))}},ic('on')),el('button',{'class':'pill',on:function(){if(pad.tip)pad.tip();else if(!lock)cheer.innerHTML='<div class="tip">'+ic('tip')+'<span>'+tipFor(plain(q,'□'))+'</span></div>'}},ic('tip')+'Tip'),el('button',{'class':'pill',on:function(){miss();help()}},ic('eye')+'Show me'),el('button',{'class':'pill',on:next},'Skip'+ic('next')));
+    main.append(pad,tools);sayOnce(x)}
   function example(x,me){var ui=board();main.append(ui.root);
     (async function go(){me=++turn;tools.innerHTML='';tools.append(el('button',{'class':'pill',on:next},'Skip'+ic('next')));main.append(tools);if(!await play(ui,x.q,x.show,me))return;x.ok=1;drawDots();tools.innerHTML='';ui.opts.innerHTML='';ui.opts.append(el('button',{'class':'btn',on:go},ic('again')+'Again'),el('button',{'class':'btn go',on:next},'Next'+ic('play')))})()}
   function end(){var ok=list.slice(0,first).filter(function(x){return !x.show&&!x.bad}).length,n=ok>=asked*.9?3:ok>=asked*.7?2:1,last=given||lv===levels-1;if(!given&&n>starsOf(g,sk,lv))S.done[g+sk+lv]=n;save();
