@@ -2,6 +2,7 @@
    then add one line here. code = unit number, title = lesson name, path = folder name. */
 window.MATH_GAMES={
   2:{color:'var(--g2)',lessons:[
+    {code:'+ ×',title:'Fact Rocket',about:'Number bonds of 10 and 100, then + − × ÷ facts and rounding: one long game for each rocket, from Basics to Hard',path:'../fact-rocket/?g=2'},
     {code:'1–10',title:'Times Tables Trainer',about:'Learn and remember the times tables 1 to 10: see it, count it, practise it, master it',path:'../times-tables/'},
     {code:'5.1',title:'Multiplication Magicians',about:'Multiples of 2, 5 and 10, fact families and multiplying by 10',path:'5.1-multiplication-magicians/'},
     {code:'5.2',title:'Doubling Spiders',about:'Build the 4 and 8 times tables by doubling the 2s: squares, spiders and the 100 square',path:'5.2-doubling-spiders/'},
@@ -10,6 +11,7 @@ window.MATH_GAMES={
     {code:'7.1',title:'Fraction Pizza Party',about:'Equal parts and fair shares, halves, quarters, thirds, fifths and tenths, and fractions that are the same amount',path:'7.1-fraction-pizza-party/'}
   ]},
   3:{color:'var(--g3)',lessons:[
+    {code:'+ ×',title:'Fact Rocket',about:'Number bonds of 10, 100 and 1000, then + − × ÷ facts and rounding: one long game for each rocket, from Basics to Hard',path:'../fact-rocket/?g=3'},
     {code:'1–10',title:'Times Tables Trainer',about:'Learn and remember the times tables 1 to 10: see it, count it, practise it, master it',path:'../times-tables/'},
     {code:'3.3',title:'Odd and Even Detectives',about:'Generalising with odd and even numbers',path:'3.3-odd-and-even-detectives/'},
     {code:'5.1',title:'Factor Bug Hunters',about:'Tables, multiples and factors: chocolate bars, factor bugs and the 7 times table',path:'5.1-factor-bug-hunters/'},
